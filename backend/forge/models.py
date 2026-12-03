@@ -1,0 +1,275 @@
+"""Data model. Field names are a contract shared with the frontend (spec section 5.2)."""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+StageName = Literal[
+    "intake", "research", "design", "source_parts", "learn", "scene", "cad", "assess", "guide"
+]
+STAGES: list[StageName] = [
+    "intake", "research", "design", "source_parts", "learn", "scene", "cad", "assess", "guide",
+]
+
+
+class StageStatus(BaseModel):
+    state: Literal["pending", "running", "done", "error", "skipped"] = "pending"
+    message: str = ""
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+
+
+# ---- Brief -----------------------------------------------------------------
+class Brief(BaseModel):
+    title: str
+    goal: str
+    requirements: list[str] = Field(default_factory=list)
+    constraints: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    skill_level: Literal["beginner", "intermediate", "advanced"] = "beginner"
+    owned_parts_used: list[str] = Field(default_factory=list)
+
+
+# ---- Prior art -------------------------------------------------------------
+class PriorArtItem(BaseModel):
+    title: str
+    url: str
+    kind: Literal["product", "project", "video", "article"]
+    summary: str
+    takeaways: list[str] = Field(default_factory=list)
+
+
+class PriorArt(BaseModel):
+    items: list[PriorArtItem] = Field(default_factory=list)
+
+
+# ---- Design ----------------------------------------------------------------
+ComponentCategory = Literal[
+    "microcontroller", "sensor", "actuator", "power", "passive", "module",
+    "mechanical", "display", "connector",
+]
+SignalType = Literal["power", "ground", "data", "analog", "pwm", "i2c", "spi", "uart", "other"]
+
+
+class Component(BaseModel):
+    id: str
+    name: str
+    role: str
+    category: ComponentCategory
+    key_specs: dict[str, str] = Field(default_factory=dict)
+    qty: int = 1
+    owned: bool = False
+    size_mm: list[float] = Field(default_factory=lambda: [20.0, 5.0, 20.0])
+
+
+class Connection(BaseModel):
+    from_component: str
+    from_pin: str
+    to_component: str
+    to_pin: str
+    signal: SignalType = "other"
+    note: str = ""
+
+
+class Design(BaseModel):
+    summary: str
+    components: list[Component] = Field(default_factory=list)
+    connections: list[Connection] = Field(default_factory=list)
+    power_notes: str = ""
+    firmware_outline: list[str] = Field(default_factory=list)
+    safety_notes: list[str] = Field(default_factory=list)
+
+
+# ---- BOM -------------------------------------------------------------------
+class Alternative(BaseModel):
+    vendor: str
+    url: str | None = None
+    unit_price: float | None = None
+
+
+class BomItem(BaseModel):
+    component_id: str
+    name: str
+    qty: int = 1
+    unit_price: float | None = None
+    currency: str = "EUR"
+    vendor: str = ""
+    url: str | None = None
+    alternatives: list[Alternative] = Field(default_factory=list)
+    owned: bool = False
+    notes: str = ""
+
+
+class Bom(BaseModel):
+    currency: str = "EUR"
+    items: list[BomItem] = Field(default_factory=list)
+    total_estimate: float = 0.0
+    total_excluding_owned: float = 0.0
+    priced_on: str = ""
+    disclaimer: str = "Estimated prices - verify before buying"
+
+
+# ---- Learning --------------------------------------------------------------
+class LearningResource(BaseModel):
+    title: str
+    url: str
+    kind: Literal["video", "article", "docs"]
+    minutes: int | None = None
+
+
+class LearningTopic(BaseModel):
+    topic: str
+    why_it_matters: str
+    resources: list[LearningResource] = Field(default_factory=list)
+
+
+class Learning(BaseModel):
+    topics: list[LearningTopic] = Field(default_factory=list)
+
+
+# ---- Scene -----------------------------------------------------------------
+class ScenePin(BaseModel):
+    name: str
+    offset_mm: list[float]
+
+
+class ScenePart(BaseModel):
+    id: str
+    label: str
+    shape: Literal["box", "cylinder", "board"] = "box"
+    size_mm: list[float]
+    position_mm: list[float]
+    rotation_deg: list[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    color_hint: Literal["cyan", "amber", "green", "red", "violet"] = "cyan"
+    pins: list[ScenePin] = Field(default_factory=list)
+
+
+class SceneWire(BaseModel):
+    from_part: str
+    from_pin: str
+    to_part: str
+    to_pin: str
+    signal: SignalType = "other"
+
+
+class Scene(BaseModel):
+    parts: list[ScenePart] = Field(default_factory=list)
+    wires: list[SceneWire] = Field(default_factory=list)
+
+
+# ---- CAD -------------------------------------------------------------------
+class PrintSettings(BaseModel):
+    material: str = "PLA"
+    layer_height_mm: float = 0.2
+    infill_pct: int = 20
+    supports: bool = False
+
+
+class CadDraft(BaseModel):
+    """What the LLM returns for the cad stage."""
+    part_name: str
+    description: str
+    script: str
+    print_settings: PrintSettings = Field(default_factory=PrintSettings)
+
+
+class Cad(CadDraft):
+    stl_url: str | None = None
+    glb_url: str | None = None
+    error: str | None = None
+
+
+# ---- Assessment ------------------------------------------------------------
+class Risk(BaseModel):
+    risk: str
+    severity: Literal["low", "medium", "high"]
+    mitigation: str
+
+
+class Tool(BaseModel):
+    name: str
+    why: str
+    est_price: float | None = None
+
+
+class Assessment(BaseModel):
+    feasibility_score: int = Field(ge=0, le=100)
+    difficulty: Literal["easy", "moderate", "hard", "expert"]
+    estimated_hours: float
+    estimated_cost: float
+    risks: list[Risk] = Field(default_factory=list)
+    skill_gaps: list[str] = Field(default_factory=list)
+    hazards: list[str] = Field(default_factory=list)
+    tools_required: list[Tool] = Field(default_factory=list)
+    tools_optional: list[Tool] = Field(default_factory=list)
+    verdict: str = ""
+
+
+# ---- Guide -----------------------------------------------------------------
+class GuideStep(BaseModel):
+    n: int
+    title: str
+    summary: str
+    details: list[str] = Field(default_factory=list)
+    parts_used: list[str] = Field(default_factory=list)
+    tools_used: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    checkpoint: str = ""
+    minutes: int = 10
+
+
+class Guide(BaseModel):
+    steps: list[GuideStep] = Field(default_factory=list)
+
+
+# ---- Inventory -------------------------------------------------------------
+class InventoryItem(BaseModel):
+    name: str
+    qty: int = 1
+    notes: str = ""
+
+
+class Inventory(BaseModel):
+    items: list[InventoryItem] = Field(default_factory=list)
+
+
+# ---- Project ---------------------------------------------------------------
+class Project(BaseModel):
+    id: str
+    title: str
+    prompt: str
+    created_at: datetime
+    status: Literal["running", "done", "error"] = "running"
+    stages: dict[str, StageStatus] = Field(default_factory=dict)
+    mock: bool = False
+    brief: Brief | None = None
+    prior_art: PriorArt | None = None
+    design: Design | None = None
+    bom: Bom | None = None
+    learning: Learning | None = None
+    scene: Scene | None = None
+    cad: Cad | None = None
+    assessment: Assessment | None = None
+    guide: Guide | None = None
+
+
+class ProjectSummary(BaseModel):
+    id: str
+    title: str
+    status: Literal["running", "done", "error"]
+    created_at: datetime
+
+
+def new_project(prompt: str, mock: bool) -> Project:
+    return Project(
+        id=uuid.uuid4().hex[:8],
+        title=prompt.strip()[:60],
+        prompt=prompt,
+        created_at=datetime.now(timezone.utc),
+        status="running",
+        stages={s: StageStatus() for s in STAGES},
+        mock=mock,
+    )

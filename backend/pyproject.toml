@@ -1,0 +1,36 @@
+[project]
+name = "forge"
+version = "0.1.0"
+description = "The Forge - local AI electronics build planner"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.16.0",
+    "fastapi>=0.165.1",
+    "langgraph>=1.2.25",
+    "pydantic>=2",
+    "sse-starlette>=3.7.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.optional-dependencies]
+cad = [
+    "build123d>=0.13.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["forge"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
