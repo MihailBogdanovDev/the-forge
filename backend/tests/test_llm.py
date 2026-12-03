@@ -205,7 +205,7 @@ async def test_usage_and_cost(run_log):
     brief = Brief(title="t", goal="g")
     llm, _ = _fake([_FakeStream(_msg(brief, usage=_usage(1000, 2000, thinking=700, searches=2)))])
     with use_stage("design") as acc:
-        await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+        await llm.structured(stage="design", system="", prompt="", schema=Brief)
     assert (acc.input_tokens, acc.output_tokens, acc.thinking_tokens, acc.web_searches) == (1000, 2000, 700, 2)
     assert acc.cost_usd == pytest.approx(1000 / 1e6 * 4 + 2000 / 1e6 * 20 + 0.02)
     done = [e for e in read_log(run_log, "p1") if e.data.get("output_tokens")]
