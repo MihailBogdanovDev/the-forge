@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from pydantic import BaseModel
 
@@ -133,7 +135,7 @@ async def test_anthropic_structured_ok_and_params(run_log):
     assert out is brief
     kw = msgs.calls[0]
     assert kw["output_format"] is Brief and kw["output_config"] == {"effort": "high"}
-    assert kw["model"] == "claude-opus-5-5" and kw["fallbacks"] == "default"
+    assert kw["model"] == "claude-sonnet-5-5" and kw["fallbacks"] == "default"
     assert kw["max_tokens"] == 24000
     assert not {"temperature", "top_p", "top_k", "thinking", "tool_choice"} & set(kw)
 
@@ -202,7 +204,7 @@ async def test_api_error_becomes_stage_error(run_log):
 async def test_usage_and_cost(run_log):
     brief = Brief(title="t", goal="g")
     llm, _ = _fake([_FakeStream(_msg(brief, usage=_usage(1000, 2000, thinking=700, searches=2)))])
-    with use_stage("intake") as acc:
+    with use_stage("design") as acc:
         await llm.structured(stage="intake", system="", prompt="", schema=Brief)
     assert (acc.input_tokens, acc.output_tokens, acc.thinking_tokens, acc.web_searches) == (1000, 2000, 700, 2)
     assert acc.cost_usd == pytest.approx(1000 / 1e6 * 4 + 2000 / 1e6 * 20 + 0.02)
@@ -247,3 +249,45 @@ async def test_truncated_attempt_is_still_billed(run_log):
     # failed attempt estimated at the full 48k cap, plus the successful attempt's 200
     assert acc.output_tokens == 48000 + 200
     assert acc.cost_usd > 0.96
+
+
+# ---- model routing ----------------------------------------------------------
+from forge.llm import OPUS, SONNET
+
+
+@pytest.fixture
+def clean_model_env(monkeypatch):
+    for k in list(os.environ):
+        if k.startswith("FORGE_MODEL_"):
+            monkeypatch.delenv(k)
+
+
+def test_default_routing(clean_model_env):
+    for s in ("research", "design", "assess"):
+        assert model_for(s) == OPUS
+    for s in ("intake", "source_parts", "learn", "scene", "cad", "guide"):
+        assert model_for(s) == SONNET
+    assert model_for("research", "extract") == SONNET
+
+
+def test_env_override_precedence(clean_model_env, monkeypatch):
+    monkeypatch.setenv("FORGE_MODEL_SCENE", OPUS)
+    assert model_for("scene") == OPUS
+    monkeypatch.setenv("FORGE_MODEL_RESEARCH", "m-stage")
+    assert model_for("research", "extract") == "m-stage"
+    assert model_for("research") == "m-stage"
+    monkeypatch.setenv("FORGE_MODEL_RESEARCH_EXTRACT", "m-step")
+    assert model_for("research", "extract") == "m-step"
+    assert model_for("research") == "m-stage"
+
+
+async def test_structured_uses_step_model(clean_model_env, run_log):
+    brief = Brief(title="t", goal="g")
+    llm, msgs = _fake([_FakeStream(_msg(brief))])
+    await llm.structured(stage="research", step="extract", system="s", prompt="p", schema=Brief)
+    assert msgs.calls[0]["model"] == SONNET
+
+
+async def test_mock_accepts_step():
+    b = await MockLLM().structured(stage="intake", step="x", system="", prompt="", schema=Brief)
+    assert b.title

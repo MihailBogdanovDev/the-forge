@@ -7,7 +7,7 @@ from ._common import build_prompt, matches_inventory
 
 async def run(state, ctx) -> dict:
     _, prompt = build_prompt("source_parts", state, ctx.inventory)
-    notes = await ctx.llm.research(stage="source_parts", system=SYSTEM_SOURCE_PARTS, prompt=prompt, max_searches=12)
+    notes = await ctx.llm.research(stage="source_parts", system=SYSTEM_SOURCE_PARTS, prompt=prompt, max_searches=8)
     bom = await ctx.llm.structured(
         stage="source_parts", system=SYSTEM_SOURCE_PARTS_EXTRACT,
         prompt=f"{prompt}\n\n# Pricing notes\n{notes}", schema=Bom, effort="medium",

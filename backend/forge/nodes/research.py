@@ -8,6 +8,6 @@ async def run(state, ctx) -> dict:
     notes = await ctx.llm.research(stage="research", system=SYSTEM_RESEARCH, prompt=prompt, max_searches=6)
     art = await ctx.llm.structured(
         stage="research", system=SYSTEM_RESEARCH_EXTRACT,
-        prompt=f"{prompt}\n\n# Research notes\n{notes}", schema=PriorArt, effort="medium",
+        prompt=f"{prompt}\n\n# Research notes\n{notes}", schema=PriorArt, effort="medium", step="extract",
     )
     return {"prior_art": art}

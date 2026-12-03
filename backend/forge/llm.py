@@ -17,7 +17,13 @@ from .pricing import cost_usd
 
 T = TypeVar("T", bound=BaseModel)
 
-DEFAULT_MODEL = "claude-opus-5-5"
+OPUS = "claude-opus-5-5"
+SONNET = "claude-sonnet-5-5"
+# Opus only for research/reasoning stages; everything else (extraction, coding, writing) runs on Sonnet.
+STAGE_MODELS: dict[str, str] = {
+    "research": OPUS, "design": OPUS, "assess": OPUS, "research.extract": SONNET,
+}
+DEFAULT_MODEL = SONNET
 MODEL_MAX_TOKENS = 128_000
 # max_tokens per stage; adaptive thinking shares this budget with the visible output.
 STAGE_MAX_TOKENS: dict[str, int] = {
@@ -39,7 +45,8 @@ class StageSkipped(Exception):
 
 class LLM(Protocol):
     async def structured(
-        self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium"
+        self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium",
+        step: str = "",
     ) -> T: ...
 
     async def research(
@@ -48,8 +55,15 @@ class LLM(Protocol):
     ) -> str: ...
 
 
-def model_for(stage: str) -> str:
-    return os.environ.get(f"FORGE_MODEL_{stage.upper()}") or DEFAULT_MODEL
+def model_for(stage: str, step: str = "") -> str:
+    """Env FORGE_MODEL_{STAGE}_{STEP} > FORGE_MODEL_{STAGE} > table[stage.step] > table[stage] > default."""
+    if step and (m := os.environ.get(f"FORGE_MODEL_{stage.upper()}_{step.upper()}")):
+        return m
+    if m := os.environ.get(f"FORGE_MODEL_{stage.upper()}"):
+        return m
+    if step and f"{stage}.{step}" in STAGE_MODELS:
+        return STAGE_MODELS[f"{stage}.{step}"]
+    return STAGE_MODELS.get(stage, DEFAULT_MODEL)
 
 
 def is_mock_mode() -> bool:
@@ -69,7 +83,8 @@ class MockLLM:
     """Serves canned plant-waterer stage outputs from fixtures."""
 
     async def structured(
-        self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium"
+        self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium",
+        step: str = "",
     ) -> T:
         path = FIXTURE_DIR / f"{stage}.json"
         if not path.is_file():
@@ -202,9 +217,10 @@ class AnthropicLLM:
         return usage
 
     async def structured(
-        self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium"
+        self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium",
+        step: str = "",
     ) -> T:
-        model = model_for(stage)
+        model = model_for(stage, step)
         cap = first_cap = _stage_cap(stage)
         for attempt in (1, 2):
             label = f"{model} · effort {effort} · cap {_k(cap)}"
