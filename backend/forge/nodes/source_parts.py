@@ -10,7 +10,7 @@ async def run(state, ctx) -> dict:
     notes = await ctx.llm.research(stage="source_parts", system=SYSTEM_SOURCE_PARTS, prompt=prompt, max_searches=8)
     bom = await ctx.llm.structured(
         stage="source_parts", system=SYSTEM_SOURCE_PARTS_EXTRACT,
-        prompt=f"{prompt}\n\n# Pricing notes\n{notes}", schema=Bom, effort="medium",
+        prompt=f"{prompt}\n\n# Pricing notes\n{notes}", schema=Bom, effort="medium", step="extract",
     )
     owned_ids = {c.id for c in state["design"].components if c.owned or matches_inventory(c.name, ctx.inventory)}
     total = total_free = 0.0

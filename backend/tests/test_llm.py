@@ -291,3 +291,48 @@ async def test_structured_uses_step_model(clean_model_env, run_log):
 async def test_mock_accepts_step():
     b = await MockLLM().structured(stage="intake", step="x", system="", prompt="", schema=Brief)
     assert b.title
+
+
+# ---- model routing for search vs extract ------------------------------------
+def test_search_extract_routing(monkeypatch):
+    for k in list(os.environ):
+        if k.startswith("FORGE_MODEL_"):
+            monkeypatch.delenv(k)
+    for stage in ("source_parts", "learn", "research"):
+        assert model_for(stage, "search") == "claude-opus-5-5"
+        assert model_for(stage, "extract") == "claude-sonnet-5-5"
+    monkeypatch.setenv("FORGE_MODEL_SOURCE_PARTS_SEARCH", "claude-sonnet-5-5")
+    assert model_for("source_parts", "search") == "claude-sonnet-5-5"
+
+
+async def test_research_uses_search_step_model(monkeypatch):
+    for k in list(os.environ):
+        if k.startswith("FORGE_MODEL_"):
+            monkeypatch.delenv(k)
+    llm, msgs = _fake([_FakeStream(_msg(content=[NS(type="text", text="x")])),
+                       _FakeStream(_msg(content=[NS(type="text", text="y")]))])
+    await llm.research(stage="source_parts", system="", prompt="p")
+    monkeypatch.setenv("FORGE_MODEL_LEARN_SEARCH", "claude-sonnet-5-5")
+    await llm.research(stage="learn", system="", prompt="p")
+    assert [c["model"] for c in msgs.calls] == ["claude-opus-5-5", "claude-sonnet-5-5"]
+
+
+def _bad_request(message):
+    import anthropic
+    import httpx
+
+    req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    resp = httpx.Response(400, request=req, json={"error": {"message": message}})
+    return anthropic.BadRequestError(message, response=resp, body={"error": {"message": message}})
+
+
+async def test_grammar_too_large_gives_clear_error():
+    llm, _ = _fake([_FakeStream(raises=_bad_request("The compiled grammar is too large"))])
+    with pytest.raises(StageError, match=r"grammar too large.*forge-check-schemas.*Brief"):
+        await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+
+
+async def test_other_bad_request_stays_generic():
+    llm, _ = _fake([_FakeStream(raises=_bad_request("nope"))])
+    with pytest.raises(StageError, match="Anthropic API error"):
+        await llm.structured(stage="intake", system="", prompt="", schema=Brief)

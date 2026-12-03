@@ -22,6 +22,8 @@ SONNET = "claude-sonnet-5-5"
 # Opus only for research/reasoning stages; everything else (extraction, coding, writing) runs on Sonnet.
 STAGE_MODELS: dict[str, str] = {
     "research": OPUS, "design": OPUS, "assess": OPUS, "research.extract": SONNET,
+    # Web-search calls need the stronger model; their extraction steps stay on Sonnet (the default).
+    "source_parts.search": OPUS, "learn.search": OPUS,
 }
 DEFAULT_MODEL = SONNET
 MODEL_MAX_TOKENS = 128_000
@@ -233,6 +235,17 @@ class AnthropicLLM:
                     messages=[{"role": "user", "content": prompt}], output_format=schema,
                     **_FALLBACK_KWARGS,
                 )
+            except self._anthropic.BadRequestError as exc:
+                if "grammar is too large" in str(exc).lower():
+                    msg = (
+                        f"{stage}: the output format is too complex for structured output (grammar too large). "
+                        "This is a bug in The Forge — run `uv run --extra cad forge-check-schemas` and "
+                        f"simplify the {schema.__name__} schema."
+                    )
+                    logbus.log("error", msg)
+                    raise StageError(msg) from exc
+                logbus.log("error", f"Anthropic API error: {exc}")
+                raise StageError(f"Anthropic API error: {exc}") from exc
             except self._anthropic.APIError as exc:
                 logbus.log("error", f"Anthropic API error: {exc}")
                 raise StageError(f"Anthropic API error: {exc}") from exc
@@ -265,7 +278,7 @@ class AnthropicLLM:
         self, *, stage: str, system: str, prompt: str, max_searches: int = 6,
         allowed_domains: list[str] | None = None,
     ) -> str:
-        model = model_for(stage)
+        model = model_for(stage, "search")
         cap = _stage_cap(stage)
         tool: dict = {"type": _WEB_SEARCH_TOOL, "name": "web_search", "max_uses": max_searches}
         if allowed_domains:

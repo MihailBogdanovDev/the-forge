@@ -27,6 +27,7 @@ dev = [
 
 [project.scripts]
 forge-partlib = "forge.partlib.cli:main"
+forge-check-schemas = "forge.check_schemas:main"
 
 [build-system]
 requires = ["hatchling"]
