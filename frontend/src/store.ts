@@ -40,6 +40,7 @@ interface ForgeState {
   forge: (prompt: string) => Promise<void>
   stop: () => Promise<void>
   retry: () => Promise<void>
+  rerunModels: () => Promise<void>
   loadProject: (p: Project, log?: LogEntry[]) => void
   setRenderMode: (m: RenderMode) => void
   setXray: (v: boolean) => void
@@ -209,6 +210,20 @@ export const useForge = create<ForgeState>((set, get) => {
           })
           .catch(() => {})
         set({ error: `Could not retry: ${(e as Error).message}` })
+      }
+    },
+    rerunModels: async () => {
+      const id = get().project?.id
+      if (!id) return
+      try {
+        await api.rerunModels(id)
+        const p = await api.getProject(id)
+        if (get().project?.id !== id) return
+        set({ project: p, error: null })
+        if (p.status === 'running') watch(id)
+        loadLog(id)
+      } catch (e) {
+        set({ error: `Could not re-run models: ${(e as Error).message}` })
       }
     },
     loadProject: (p, log = []) => {

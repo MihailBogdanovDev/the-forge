@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Edges } from '@react-three/drei'
 import { Color, MathUtils, MeshBasicMaterial } from 'three'
@@ -10,6 +10,8 @@ import { HINT_COLORS, useHoloMaterial } from './HoloMaterial'
 import { MM } from './explode'
 import { materialFor, roleForShape } from './materials'
 import { modelFor } from './models'
+import { CadBoundary, CadModel } from './CadModel'
+import { modelSourceFor } from './cadMaterials'
 import { PartLabel } from './PartLabel'
 
 export interface PartInfo {
@@ -44,13 +46,17 @@ export function PartMesh({ part, info, major = true, slot = 0 }: Props) {
   const mode = useForge((s) => s.renderMode)
   const real = mode === 'real'
   const mat = useHoloMaterial(hex, part.shape === 'board' ? 0.26 : 0.2)
+  const assets = useForge((s) => s.project?.models)
+  const asset = assets?.parts?.[part.id]
+  const cadUrl = modelSourceFor(part, assets) === 'cad' ? asset?.glb_url : null
   const Model = useMemo(() => (part.model ? modelFor(part.model, part.shape) : null), [part.model, part.shape])
   // v1 parts (no model key) keep the original single-primitive look with its animated hologram shader
   const meshMat = real ? materialFor(roleForShape(part.shape), 'real', part.color_hint, { selected, dim: dimmed }) : mat
   const metal = real ? materialFor('metal', 'real', part.color_hint) : null
   const edgeColor = new Color(hex).multiplyScalar(hot ? 3 : 1.7)
 
-  const [w, h, d] = part.size_mm.map((v) => Math.max(v, 0.5) * MM) as Vec3
+  const hitSize = asset?.glb_url && asset.bbox_mm?.length === 3 ? asset.bbox_mm : part.size_mm
+  const [w, h, d] = hitSize.map((v) => Math.max(v, 0.5) * MM) as Vec3
 
   useFrame((_, dt) => {
     const pose = anim.pose(part.id)
@@ -63,6 +69,10 @@ export function PartMesh({ part, info, major = true, slot = 0 }: Props) {
     mat.uHighlight = hl.current
     mat.uDim = dim.current
   })
+
+  const modelEl = Model ? (
+    <Model size={part.size_mm} colorHint={part.color_hint} mode={mode} selected={real ? selected : hot} dim={dimmed || (!real && !!part.is_context && !hot)} hot={hot} />
+  ) : null
 
   const handlers = {
     onPointerOver: (e: { stopPropagation: () => void }) => {
@@ -83,7 +93,18 @@ export function PartMesh({ part, info, major = true, slot = 0 }: Props) {
   return (
     <group ref={posGroup}>
       <group ref={rotGroup} {...handlers}>
-        {Model ? (
+        {cadUrl ? (
+          <>
+            <CadBoundary fallback={modelEl}>
+              <Suspense fallback={modelEl}>
+                <CadModel url={cadUrl} mode={mode} selected={real ? selected : hot} dim={dimmed || (!real && !!part.is_context && !hot)} hot={hot} colorHint={part.color_hint} />
+              </Suspense>
+            </CadBoundary>
+            <mesh material={HIT}>
+              <boxGeometry args={[w, h, d]} />
+            </mesh>
+          </>
+        ) : Model ? (
           <>
             <Model size={part.size_mm} colorHint={part.color_hint} mode={mode} selected={real ? selected : hot} dim={dimmed || (!real && !!part.is_context && !hot)} hot={hot} />
             <mesh material={HIT}>

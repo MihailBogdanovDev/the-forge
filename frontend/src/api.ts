@@ -1,4 +1,5 @@
 import type {
+  CatalogEntry,
   Health,
   Inventory,
   LogEntry,
@@ -37,6 +38,12 @@ export const stopProject = (id: string) =>
 export const getLog = (id: string) => fetch(`${BASE}/projects/${id}/log`).then(json<LogEntry[]>)
 export const retryProject = (id: string) =>
   fetch(`${BASE}/projects/${id}/retry`, { method: 'POST' }).then(json<Project>)
+/** Re-run only the `models` stage (202; progress arrives over the normal SSE stream). */
+export const rerunModels = (id: string): Promise<void> =>
+  fetch(`${BASE}/projects/${id}/models`, { method: 'POST' }).then(async (res) => {
+    if (!res.ok) await json(res) // throws with the backend's detail
+  })
+export const getModelCatalog = () => fetch(`${BASE}/partlib/catalog`).then(json<CatalogEntry[]>)
 export const getInventory = () => fetch(`${BASE}/inventory`).then(json<Inventory>)
 export const putInventory = (inv: Inventory) =>
   fetch(`${BASE}/inventory`, {

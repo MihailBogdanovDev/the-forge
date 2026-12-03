@@ -414,3 +414,15 @@ export interface StageEvent extends StageStatus {
   type?: 'stage'
   stage: StageName
 }
+
+/** One row of GET /api/partlib/catalog (the model gallery). */
+export interface CatalogEntry {
+  key: string
+  tier: 'vendor' | 'library' | 'kicad' | 'user'
+  title: string
+  glb_url: string | null
+  bbox_mm: number[] | null
+  size_mm: number[]
+  license: string
+  attribution: string
+}

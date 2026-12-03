@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { parseLogEvent } from './api'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { parseLogEvent, rerunModels } from './api'
 
 const entry = { seq: 4, ts: '2026-12-03T10:00:00Z', stage: 'design', level: 'warn', msg: 'hi', data: { a: 1 } }
 
@@ -18,5 +18,19 @@ describe('parseLogEvent', () => {
     expect(parseLogEvent({ seq: 1, msg: 'x' })).toMatchObject({ stage: null, level: 'info', data: {} })
     expect(parseLogEvent({ foo: 1 })).toBeNull()
     expect(parseLogEvent(null)).toBeNull()
+  })
+})
+
+describe('api.rerunModels', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('posts to /models', async () => {
+    const f = vi.fn().mockResolvedValue({ ok: true, status: 202, statusText: 'Accepted', json: async () => ({}) })
+    vi.stubGlobal('fetch', f)
+    await rerunModels('abc')
+    expect(f).toHaveBeenCalledWith('/api/projects/abc/models', { method: 'POST' })
+  })
+  it('throws on 409', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 409, statusText: 'Conflict', json: async () => ({ detail: 'running' }) }))
+    await expect(rerunModels('abc')).rejects.toThrow(/409/)
   })
 })

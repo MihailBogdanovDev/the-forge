@@ -114,6 +114,11 @@ export const sampleProject: Project = {
     ],
   },
   // Scene v2: an assembled plant-waterer. Enclosure 140 x 70 x 95 mm (W x H x D); no CAD GLB, so the viewer draws the placeholder case.
+  models: {
+    parts: Object.fromEntries(
+      ['esp32', 'mosfet', 'psu', 'pump', 'soil_1', 'level', 'tubing'].map((id) => [id, { tier: 'procedural' as const, key: id, glb_url: null, source_url: null, license: null, attribution: null, bbox_mm: null, note: '' }]),
+    ),
+  },
   scene: {
     enclosure: {
       center_mm: [0, 0, 0],

@@ -1,6 +1,79 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { Asset } from '../../types'
 import { useForge } from '../../store'
 import { Empty, money } from '../Empty'
+
+const TIER_BADGE: Record<Asset['tier'], { text: string; cls: string }> = {
+  kicad: { text: 'KICAD', cls: 'blue' },
+  vendor: { text: 'VENDOR', cls: 'green' },
+  user: { text: 'USER', cls: 'violet' },
+  library: { text: 'LIBRARY', cls: 'amber' },
+  procedural: { text: 'BUILT-IN', cls: 'grey' },
+}
+
+export function ModelBadge({ asset }: { asset: Asset | undefined }) {
+  if (!asset) return null
+  const b = TIER_BADGE[asset.tier] ?? TIER_BADGE.procedural
+  const tip = [asset.attribution, asset.license, asset.note].filter(Boolean).join(' · ')
+  return (
+    <span className={`chip static ${b.cls}`} title={tip || b.text}>
+      {b.text}
+    </span>
+  )
+}
+
+/** Re-run button, per-part source list and unique credits for the resolved 3D models. */
+function ModelsSection() {
+  const project = useForge((s) => s.project)
+  const select = useForge((s) => s.selectPart)
+  const [busy, setBusy] = useState(false)
+  const [credits, setCredits] = useState(false)
+  if (!project?.scene?.parts?.length) return null
+  const assets = project.models?.parts ?? {}
+  const running = project.status === 'running'
+  const unique = new Map<string, string>()
+  for (const a of Object.values(assets)) {
+    if (a.tier !== 'procedural' && (a.attribution || a.license)) unique.set(`${a.attribution ?? ''}|${a.license ?? ''}`, [a.attribution, a.license].filter(Boolean).join(' — '))
+  }
+  const run = async () => {
+    setBusy(true)
+    await useForge.getState().rerunModels()
+    setBusy(false)
+  }
+  return (
+    <div className="models-sec">
+      <div className="section-h">
+        3D models{' '}
+        <button className="chip models-btn" disabled={running || busy} onClick={run} title="Re-resolve real CAD models (no LLM cost)">
+          ⟳ MODELS
+        </button>
+      </div>
+      {project.scene.parts.map((p) => (
+        <div key={p.id} className="row models-row" onClick={() => select(p.id)}>
+          <span className="name">{p.label}</span>
+          <span className="meta">
+            <ModelBadge asset={assets[p.id]} />
+            {!assets[p.id] && <span>built-in</span>}
+          </span>
+        </div>
+      ))}
+      {unique.size > 0 && (
+        <div className="credits">
+          <button className="chip" onClick={() => setCredits((v) => !v)}>
+            {credits ? '▾' : '▸'} Credits ({unique.size})
+          </button>
+          {credits && (
+            <ul>
+              {[...unique.values()].map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function PartsTab() {
   const project = useForge((s) => s.project)
@@ -39,6 +112,7 @@ export function PartsTab() {
             </div>
           ))}
           <Empty project={project} stage="source_parts" what="Bill of materials" />
+          <ModelsSection />
         </div>
       )
     }
@@ -62,6 +136,7 @@ export function PartsTab() {
             <span className="name">{it.name}</span>
             <span className="qty">x{it.qty}</span>
             <span className="meta">
+              <ModelBadge asset={project?.models?.parts?.[id]} />
               {it.owned && <span className="chip green static">OWNED</span>}
               {it.vendor && <span>{it.vendor}</span>}
               {it.url && (
@@ -106,6 +181,7 @@ export function PartsTab() {
         {bom.priced_on && <div className="t"><span>priced on</span><span>{bom.priced_on}</span></div>}
       </div>
       {bom.disclaimer && <div className="disclaimer">{bom.disclaimer}</div>}
+      <ModelsSection />
     </div>
   )
 }

@@ -487,3 +487,20 @@ a.btn.disabled { opacity: 0.35; pointer-events: none; }
 /* realistic mode: neutral studio backdrop behind the canvas */
 .holo-wrap.real { background: #0b0f14; }
 .holo-wrap.real .holo-overlay { background: radial-gradient(ellipse at center, transparent 60%, rgba(2, 6, 12, 0.5) 100%); }
+
+/* ---- 3D model source badges / gallery ---- */
+.chip.blue { border-color: #4a8dff; color: #4a8dff; background: rgba(74, 141, 255, 0.08); }
+.chip.grey { border-color: var(--text-dim); color: var(--text-dim); background: rgba(160, 170, 180, 0.06); }
+.models-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+.models-btn { margin-left: 8px; letter-spacing: 0.1em; }
+.models-row { cursor: pointer; }
+.credits { margin-top: 8px; font-size: 12px; color: var(--text-dim); }
+.credits ul { margin: 6px 0 0; padding-left: 18px; }
+.gallery { padding: 16px; color: var(--text); font-family: var(--font-mono); min-height: 100vh; background: #05080c; }
+.gallery h1 { font-family: var(--font-head); font-size: 14px; letter-spacing: 0.22em; margin: 0 0 12px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.gallery-tile { border: 1px solid var(--cyan-dim); background: rgba(63, 216, 255, 0.03); }
+.gallery-view { height: 200px; display: flex; align-items: center; justify-content: center; color: var(--text-dim); font-size: 12px; }
+.gallery-cap { padding: 6px 8px; font-size: 11px; line-height: 1.4; border-top: 1px solid var(--cyan-dim); }
+.gallery-cap .k { color: #fff; font-weight: 600; }
+.gallery-legend { font-size: 11px; color: var(--text-dim); margin-bottom: 12px; }
