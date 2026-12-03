@@ -1,0 +1,266 @@
+{
+  "currency": "EUR",
+  "items": [
+    {
+      "component_id": "esp32",
+      "name": "ESP32 DevKit V1 (30-pin)",
+      "qty": 1,
+      "unit_price": 6.9,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-esp32-devkit.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=esp32+devkit+v1",
+          "unit_price": 9.5
+        },
+        {
+          "vendor": "Berrybase",
+          "url": "https://www.berrybase.de/search?sSearch=esp32+devkit",
+          "unit_price": 11.9
+        }
+      ],
+      "owned": false,
+      "notes": "Buy a board with the ESP32-WROOM-32 module and a CP2102 or CH340 USB chip."
+    },
+    {
+      "component_id": "soil_sensor_1",
+      "name": "Capacitive soil moisture sensor v1.2",
+      "qty": 1,
+      "unit_price": 1.8,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-capacitive-soil-moisture-sensor-v1.2.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=capacitive+soil+moisture+sensor",
+          "unit_price": 3.5
+        }
+      ],
+      "owned": false,
+      "notes": "Quality varies: several clones lack a working voltage regulator; test before use."
+    },
+    {
+      "component_id": "soil_sensor_2",
+      "name": "Capacitive soil moisture sensor v1.2",
+      "qty": 1,
+      "unit_price": 1.8,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-capacitive-soil-moisture-sensor-v1.2.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=capacitive+soil+moisture+sensor",
+          "unit_price": 3.5
+        }
+      ],
+      "owned": false,
+      "notes": "Same part as sensor 1."
+    },
+    {
+      "component_id": "float_switch",
+      "name": "Mini float switch",
+      "qty": 1,
+      "unit_price": 1.6,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-mini-float-switch-liquid-level.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=mini+schwimmerschalter",
+          "unit_price": 4.9
+        }
+      ],
+      "owned": false,
+      "notes": "Pick the vertical 2-wire type that fits the tank depth."
+    },
+    {
+      "component_id": "pump",
+      "name": "5 V mini submersible pump",
+      "qty": 1,
+      "unit_price": 3.4,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-5v-mini-submersible-pump.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=5v+mini+tauchpumpe",
+          "unit_price": 6.99
+        }
+      ],
+      "owned": false,
+      "notes": "Often sold as 3-6 V. Check the outlet diameter against your tubing."
+    },
+    {
+      "component_id": "mosfet",
+      "name": "IRLZ44N logic-level MOSFET",
+      "qty": 1,
+      "unit_price": 1.1,
+      "currency": "EUR",
+      "vendor": "Mouser",
+      "url": "https://www.mouser.com/c/?q=IRLZ44N",
+      "alternatives": [
+        {
+          "vendor": "DigiKey",
+          "url": "https://www.digikey.com/en/products/result?keywords=IRLZ44N",
+          "unit_price": 1.35
+        }
+      ],
+      "owned": false,
+      "notes": "Do not substitute IRFZ44N: it needs about 10 V on the gate and will not switch fully at 3.3 V."
+    },
+    {
+      "component_id": "flyback_diode",
+      "name": "1N5819 Schottky diode",
+      "qty": 1,
+      "unit_price": 0.2,
+      "currency": "EUR",
+      "vendor": "Mouser",
+      "url": "https://www.mouser.com/c/?q=1N5819",
+      "alternatives": [
+        {
+          "vendor": "DigiKey",
+          "url": "https://www.digikey.com/en/products/result?keywords=1N5819",
+          "unit_price": 0.25
+        }
+      ],
+      "owned": false,
+      "notes": "Any 1 A Schottky or 1N400x diode works as a flyback diode."
+    },
+    {
+      "component_id": "r_gate",
+      "name": "220 ohm resistor 1/4 W",
+      "qty": 1,
+      "unit_price": 0.05,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-resistor-assortment-kit-1-4w.html",
+      "alternatives": [],
+      "owned": false,
+      "notes": "Usually bought in an assortment kit (about 6 EUR for hundreds of values) rather than singly."
+    },
+    {
+      "component_id": "r_pulldown",
+      "name": "10 kohm resistor 1/4 W",
+      "qty": 1,
+      "unit_price": 0.05,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-resistor-assortment-kit-1-4w.html",
+      "alternatives": [],
+      "owned": false,
+      "notes": "Covered by the same assortment kit."
+    },
+    {
+      "component_id": "psu",
+      "name": "5 V 2 A USB-C power supply",
+      "qty": 1,
+      "unit_price": 6.5,
+      "currency": "EUR",
+      "vendor": "Amazon",
+      "url": "https://www.amazon.de/s?k=usb+c+netzteil+5v+2a",
+      "alternatives": [
+        {
+          "vendor": "AliExpress",
+          "url": "https://www.aliexpress.com/w/wholesale-5v-2a-usb-c-power-adapter.html",
+          "unit_price": 4.2
+        }
+      ],
+      "owned": false,
+      "notes": "Any decent phone charger with 5 V output works; check it is certified."
+    },
+    {
+      "component_id": "usbc_breakout",
+      "name": "USB-C power breakout board",
+      "qty": 1,
+      "unit_price": 1.2,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-usb-c-breakout-board-power.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=usb+c+breakout+board",
+          "unit_price": 5.99
+        }
+      ],
+      "owned": false,
+      "notes": "Make sure the board has the two 5.1 kohm CC resistors so the charger delivers 5 V."
+    },
+    {
+      "component_id": "perfboard",
+      "name": "Perfboard 7 x 9 cm, double-sided",
+      "qty": 1,
+      "unit_price": 1.5,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-perfboard-7x9cm-double-sided.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=lochrasterplatine+7x9",
+          "unit_price": 5.5
+        }
+      ],
+      "owned": false,
+      "notes": "Sold in packs of 5-10; one board is needed."
+    },
+    {
+      "component_id": "tubing",
+      "name": "Silicone tubing 1 m",
+      "qty": 1,
+      "unit_price": 2.5,
+      "currency": "EUR",
+      "vendor": "Amazon",
+      "url": "https://www.amazon.de/s?k=silikonschlauch+5mm+innen",
+      "alternatives": [
+        {
+          "vendor": "AliExpress",
+          "url": "https://www.aliexpress.com/w/wholesale-silicone-tubing-5mm.html",
+          "unit_price": 1.8
+        }
+      ],
+      "owned": false,
+      "notes": "Match inner diameter to the pump outlet; a slightly smaller tube stretched on stays watertight."
+    },
+    {
+      "component_id": "jumper_wires",
+      "name": "Hookup wire and Dupont jumper set",
+      "qty": 1,
+      "unit_price": 3.0,
+      "currency": "EUR",
+      "vendor": "AliExpress",
+      "url": "https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-kit.html",
+      "alternatives": [
+        {
+          "vendor": "Amazon",
+          "url": "https://www.amazon.de/s?k=dupont+kabel+set",
+          "unit_price": 6.99
+        }
+      ],
+      "owned": false,
+      "notes": "Also use 22 AWG stranded wire for the pump leads."
+    },
+    {
+      "component_id": "enclosure",
+      "name": "3D-printed enclosure (about 60 g PLA/PETG)",
+      "qty": 1,
+      "unit_price": 1.2,
+      "currency": "EUR",
+      "vendor": "Self-printed",
+      "url": null,
+      "alternatives": [],
+      "owned": false,
+      "notes": "Filament cost only. A print service charges roughly 8-15 EUR for this part."
+    }
+  ],
+  "total_estimate": 32.8,
+  "total_excluding_owned": 32.8,
+  "priced_on": "2026-12-03",
+  "disclaimer": "Sample prices (demo mode) - verify before buying"
+}

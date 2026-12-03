@@ -1,0 +1,26 @@
+{
+  "title": "Smart plant watering station",
+  "goal": "Keep one to three houseplants watered automatically while reporting soil moisture to a phone over Wi-Fi, and warn when the water tank runs low.",
+  "requirements": [
+    "Measure soil moisture for 2 plants with capacitive (non-corroding) sensors",
+    "Switch a small 5 V submersible pump to water a plant when the soil is dry",
+    "Detect a low water level in the tank and stop pumping / send a warning",
+    "Publish moisture, tank state and pump activity to a phone over Wi-Fi",
+    "Run from a single USB-C 5 V supply",
+    "Fit in a 3D-printed enclosure that keeps the electronics clear of splashes"
+  ],
+  "constraints": [
+    "Budget around 30-50 EUR",
+    "Low voltage only (5 V and 3.3 V), no mains wiring by the builder",
+    "Electronics must stay dry: water and electronics share the same shelf",
+    "Beginner-friendly: through-hole parts, perfboard instead of a custom PCB"
+  ],
+  "assumptions": [
+    "Builder has a soldering iron or is willing to borrow one",
+    "Builder has access to a 3D printer (or a print service) for the enclosure",
+    "Home Wi-Fi (2.4 GHz) reaches the plant shelf",
+    "A Home Assistant or MQTT broker is optional; the first version can just serve a small status page"
+  ],
+  "skill_level": "beginner",
+  "owned_parts_used": []
+}

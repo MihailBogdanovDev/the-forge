@@ -1,0 +1,231 @@
+{
+  "steps": [
+    {
+      "n": 1,
+      "title": "Unpack, check parts and start the enclosure print",
+      "summary": "Make sure everything arrived and kick off the longest job first.",
+      "details": [
+        "Compare the parts against the BOM; check the MOSFET marking says IRLZ44N.",
+        "Slice the enclosure with 0.2 mm layers, 3 walls, 20 % infill, no supports, and start the print (about 3-4 hours).",
+        "Download enclosure.stl from the 3D view in this app if you have not already."
+      ],
+      "parts_used": [
+        "enclosure",
+        "mosfet",
+        "esp32"
+      ],
+      "tools_used": [
+        "3D printer (or print service)"
+      ],
+      "warnings": [
+        "Use PETG or PLA only for a short-term test; PETG tolerates damp environments better."
+      ],
+      "checkpoint": "Enclosure is printing and every BOM item is accounted for.",
+      "minutes": 20
+    },
+    {
+      "n": 2,
+      "title": "Bring up the ESP32",
+      "summary": "Prove the board and USB connection work before anything is wired to it.",
+      "details": [
+        "Install the Arduino IDE or PlatformIO, plus the ESP32 board package and the USB driver (CP210x or CH340).",
+        "Upload the Blink example and see the on-board LED flash.",
+        "Open the serial monitor at 115200 baud and print a counter."
+      ],
+      "parts_used": [
+        "esp32"
+      ],
+      "tools_used": [
+        "USB data cable"
+      ],
+      "warnings": [
+        "Some USB cables are charge-only; if the board is not detected, try another cable."
+      ],
+      "checkpoint": "The LED blinks and the serial monitor shows your messages.",
+      "minutes": 30
+    },
+    {
+      "n": 3,
+      "title": "Test and calibrate the soil sensors",
+      "summary": "Learn what raw values mean 'dry' and 'wet' for each sensor.",
+      "details": [
+        "Wire each sensor on the breadboard: VCC to 3V3, GND to GND, AOUT to GPIO34 and GPIO35.",
+        "Print raw analogRead values with the sensor in the air (dry), then in a glass of water up to the marked line (wet).",
+        "Write down both numbers per sensor; you will store them as calibration constants."
+      ],
+      "parts_used": [
+        "esp32",
+        "soil_sensor_1",
+        "soil_sensor_2",
+        "jumper_wires"
+      ],
+      "tools_used": [
+        "Breadboard"
+      ],
+      "warnings": [
+        "Only submerge the sensor up to the white line; the electronics above must stay dry."
+      ],
+      "checkpoint": "Dry and wet readings differ by at least 800 ADC counts and are repeatable.",
+      "minutes": 30
+    },
+    {
+      "n": 4,
+      "title": "Test the float switch",
+      "summary": "Make sure the low-tank warning works in both states.",
+      "details": [
+        "Connect one wire to GPIO32 and the other to GND; set pinMode(32, INPUT_PULLUP).",
+        "Move the float up and down in a bowl and print the pin state.",
+        "Decide which state means 'low' (usually the float hanging down) and debounce it in code."
+      ],
+      "parts_used": [
+        "esp32",
+        "float_switch",
+        "jumper_wires"
+      ],
+      "tools_used": [],
+      "warnings": [],
+      "checkpoint": "The serial monitor flips between LOW and HIGH when you move the float.",
+      "minutes": 15
+    },
+    {
+      "n": 5,
+      "title": "Build the pump driver on the breadboard",
+      "summary": "Wire the MOSFET switch and test it with the pump for one second.",
+      "details": [
+        "Gate: GPIO26 through the 220 ohm resistor to the MOSFET gate; 10 kohm from gate to ground.",
+        "Source to ground. Pump + to 5 V, pump - to the MOSFET drain.",
+        "Place the 1N5819 across the pump: stripe (cathode) to pump +, other end to pump -.",
+        "Switch the output on for one second only and listen for the pump."
+      ],
+      "parts_used": [
+        "mosfet",
+        "r_gate",
+        "r_pulldown",
+        "flyback_diode",
+        "pump",
+        "esp32",
+        "psu",
+        "usbc_breakout"
+      ],
+      "tools_used": [
+        "Multimeter",
+        "Breadboard"
+      ],
+      "warnings": [
+        "Check diode orientation with the multimeter before powering: a backwards diode shorts the supply.",
+        "Never run the pump dry for more than a second or two."
+      ],
+      "checkpoint": "The pump starts and stops on command and the ESP32 does not reset when it switches off.",
+      "minutes": 45
+    },
+    {
+      "n": 6,
+      "title": "Solder the circuit onto the perfboard",
+      "summary": "Make the breadboard layout permanent.",
+      "details": [
+        "Plan the layout on paper first: ESP32 in female headers (so it can be removed), MOSFET and diode close to the power input.",
+        "Solder the USB-C breakout pads with short, thick wires to the 5 V and GND rails.",
+        "Use screw terminals or pin headers for the pump, sensors and float switch so the enclosure can be opened.",
+        "Check continuity and look for solder bridges before powering up."
+      ],
+      "parts_used": [
+        "perfboard",
+        "esp32",
+        "usbc_breakout",
+        "mosfet",
+        "r_gate",
+        "r_pulldown",
+        "flyback_diode",
+        "jumper_wires"
+      ],
+      "tools_used": [
+        "Soldering iron and solder",
+        "Multimeter",
+        "Wire stripper / flush cutters"
+      ],
+      "warnings": [
+        "Solder in a ventilated area and let the iron cool before storing it."
+      ],
+      "checkpoint": "No shorts between 5 V and GND (multimeter continuity test) and the circuit still passes the step 5 pump test.",
+      "minutes": 90
+    },
+    {
+      "n": 7,
+      "title": "Write and flash the firmware",
+      "summary": "Add the watering logic with safety limits and Wi-Fi reporting.",
+      "details": [
+        "Implement the watering rule: dry soil and tank OK and cool-down elapsed means a 5 s burst.",
+        "Add the hard limits: maximum 20 s of pumping per hour and pump off on any error.",
+        "Connect to Wi-Fi and publish moisture, tank state and pump events via MQTT, or use ESPHome with the same sensors.",
+        "Test the logic with the pump tubing outside the plant, delivering water into a jug."
+      ],
+      "parts_used": [
+        "esp32",
+        "pump",
+        "soil_sensor_1",
+        "soil_sensor_2",
+        "float_switch"
+      ],
+      "tools_used": [
+        "USB data cable"
+      ],
+      "warnings": [
+        "Test with the pump in a water bowl first; a firmware bug should never be able to run it dry or flood a plant."
+      ],
+      "checkpoint": "A dry sensor starts one 5 s burst, then nothing happens for 30 minutes; the phone shows the readings.",
+      "minutes": 90
+    },
+    {
+      "n": 8,
+      "title": "Assemble the enclosure and tubing",
+      "summary": "Move the tested electronics into their housing.",
+      "details": [
+        "Screw the perfboard onto the four M3 standoffs; feed the USB-C lead through the slot and the sensor and pump leads through the cable holes.",
+        "Fit the tubing to the pump outlet and run it to the plant, adding a downward loop before the entry point.",
+        "Place the enclosure higher than the water tank so nothing drips into it."
+      ],
+      "parts_used": [
+        "enclosure",
+        "perfboard",
+        "tubing",
+        "pump",
+        "float_switch",
+        "psu"
+      ],
+      "tools_used": [],
+      "warnings": [
+        "Add a drip loop to every cable and tube entering the enclosure.",
+        "Keep the pump submerged and the intake clear of debris."
+      ],
+      "checkpoint": "The lid closes, all leads are strain-relieved and no cable hangs in water.",
+      "minutes": 40
+    },
+    {
+      "n": 9,
+      "title": "Install, calibrate and soak-test",
+      "summary": "Run the system for a week with supervision before trusting it.",
+      "details": [
+        "Place sensors in the pots up to the marked line and enter the dry/wet calibration values.",
+        "Measure how many millilitres 5 s of pumping delivers and size the burst for your pot.",
+        "For the first week, check daily that the soil is neither bone dry nor soggy and that the tank warning arrives.",
+        "Adjust thresholds per plant."
+      ],
+      "parts_used": [
+        "soil_sensor_1",
+        "soil_sensor_2",
+        "pump",
+        "tubing",
+        "float_switch",
+        "esp32"
+      ],
+      "tools_used": [
+        "Measuring jug"
+      ],
+      "warnings": [
+        "Do not leave the system unattended while away until it has run a full week without problems."
+      ],
+      "checkpoint": "Seven days with no overwatering, no dry-running and a tank-low alert received on your phone.",
+      "minutes": 60
+    }
+  ]
+}

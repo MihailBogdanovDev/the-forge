@@ -1,0 +1,89 @@
+{
+  "feasibility_score": 78,
+  "difficulty": "moderate",
+  "estimated_hours": 8,
+  "estimated_cost": 32.8,
+  "risks": [
+    {
+      "risk": "Pump runs dry because the tank empties or the float switch is stuck",
+      "severity": "high",
+      "mitigation": "Check the float switch in firmware, cap pump runtime per hour, and test the cut-off with the pump in a bowl before using it on plants."
+    },
+    {
+      "risk": "Water gets into the enclosure or onto the perfboard",
+      "severity": "high",
+      "mitigation": "Mount the enclosure above the tank, add drip loops to all cables and tubes, and keep the lid fitted."
+    },
+    {
+      "risk": "Overwatering from a faulty or badly calibrated moisture sensor",
+      "severity": "medium",
+      "mitigation": "Calibrate dry/wet values per sensor, use a short burst plus a 30 min cool-down, and publish an alert if a sensor reading is stuck."
+    },
+    {
+      "risk": "Low-quality clone sensors or boards that do not behave as documented",
+      "severity": "medium",
+      "mitigation": "Test each sensor and the ESP32 on a breadboard before soldering; order a spare sensor."
+    },
+    {
+      "risk": "Wi-Fi drops, so no warnings arrive",
+      "severity": "low",
+      "mitigation": "Reconnect automatically and let the pump logic work without network access."
+    }
+  ],
+  "skill_gaps": [
+    "Soldering",
+    "Reading a schematic and wiring a MOSFET low-side switch",
+    "Calibrating analog sensors",
+    "Setting up MQTT or ESPHome"
+  ],
+  "hazards": [
+    "Water and electricity on the same shelf: keep all connections above the water line and the enclosure closed.",
+    "Dry-running the pump can overheat it and damage it within minutes.",
+    "Use only a certified 5 V USB charger; no mains wiring is part of this build."
+  ],
+  "tools_required": [
+    {
+      "name": "Soldering iron and solder",
+      "why": "Joints on the perfboard and the USB-C breakout",
+      "est_price": 25.0
+    },
+    {
+      "name": "Multimeter",
+      "why": "Check continuity, supply voltage and the diode orientation",
+      "est_price": 15.0
+    },
+    {
+      "name": "Wire stripper / flush cutters",
+      "why": "Prepare hookup wire and trim component leads",
+      "est_price": 8.0
+    },
+    {
+      "name": "3D printer (or print service)",
+      "why": "Print the enclosure",
+      "est_price": null
+    },
+    {
+      "name": "USB data cable",
+      "why": "Flash and monitor the ESP32",
+      "est_price": 3.0
+    }
+  ],
+  "tools_optional": [
+    {
+      "name": "Breadboard",
+      "why": "Test the circuit before soldering",
+      "est_price": 4.0
+    },
+    {
+      "name": "Helping hands / PCB holder",
+      "why": "Makes soldering easier",
+      "est_price": 10.0
+    },
+    {
+      "name": "Measuring jug",
+      "why": "Calibrate how much water 5 s of pumping delivers",
+      "est_price": 3.0
+    }
+  ],
+  "verdict": "Realistic for a motivated beginner in a weekend: all parts are cheap, through-hole and well documented. The main risks are water safety and sensor calibration, both addressed by the design."
+}

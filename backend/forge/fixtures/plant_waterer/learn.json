@@ -1,0 +1,94 @@
+{
+  "topics": [
+    {
+      "topic": "Reading analog sensors with the ESP32 ADC",
+      "why_it_matters": "The soil sensors output a voltage that you turn into a moisture percentage. The ESP32's ADC is nonlinear and Wi-Fi can disturb ADC2 pins, so knowing which pins to use and how to average and calibrate readings is essential.",
+      "resources": [
+        {
+          "title": "Random Nerd Tutorials: ESP32 tutorials and guides",
+          "url": "https://randomnerdtutorials.com/",
+          "kind": "article",
+          "minutes": 15
+        },
+        {
+          "title": "ESP32 ADC analog read tutorial (video search)",
+          "url": "https://www.youtube.com/results?search_query=esp32+adc+analog+read+tutorial",
+          "kind": "video",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "topic": "Switching a pump with a logic-level MOSFET",
+      "why_it_matters": "A GPIO pin can only supply a few milliamps, but the pump needs a few hundred. A MOSFET is the electronic switch that lets the 3.3 V pin control the 5 V pump safely.",
+      "resources": [
+        {
+          "title": "Electronics Tutorials: transistor and MOSFET basics",
+          "url": "https://www.electronics-tutorials.ws/",
+          "kind": "article",
+          "minutes": 20
+        },
+        {
+          "title": "MOSFET as a switch for motors and pumps (video search)",
+          "url": "https://www.youtube.com/results?search_query=mosfet+as+a+switch+arduino+motor+tutorial",
+          "kind": "video",
+          "minutes": 14
+        }
+      ]
+    },
+    {
+      "topic": "Flyback diodes and inductive loads",
+      "why_it_matters": "The pump motor is an inductor: when you switch it off it creates a voltage spike that can destroy the MOSFET or reset the ESP32. The 1N5819 diode gives that energy a safe path.",
+      "resources": [
+        {
+          "title": "All About Circuits: electronics textbook and articles",
+          "url": "https://www.allaboutcircuits.com/",
+          "kind": "article",
+          "minutes": 15
+        },
+        {
+          "title": "Flyback diode explained (video search)",
+          "url": "https://www.youtube.com/results?search_query=flyback+diode+explained+motor",
+          "kind": "video",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "topic": "Reporting to your phone: MQTT, ESPHome and Home Assistant",
+      "why_it_matters": "Instead of writing a phone app you publish readings to a broker or use ESPHome, and Home Assistant gives you a dashboard and notifications for free.",
+      "resources": [
+        {
+          "title": "ESPHome documentation",
+          "url": "https://esphome.io/",
+          "kind": "docs",
+          "minutes": 30
+        },
+        {
+          "title": "Home Assistant documentation",
+          "url": "https://www.home-assistant.io/docs/",
+          "kind": "docs",
+          "minutes": 30
+        }
+      ]
+    },
+    {
+      "topic": "Soldering through-hole parts on perfboard",
+      "why_it_matters": "Reliable solder joints make the difference between a project that works for years and one that fails whenever a wire moves. Perfboard layout is also a skill worth planning.",
+      "resources": [
+        {
+          "title": "Adafruit Learning System: soldering guides",
+          "url": "https://learn.adafruit.com/",
+          "kind": "article",
+          "minutes": 20
+        },
+        {
+          "title": "Soldering for beginners (video search)",
+          "url": "https://www.youtube.com/results?search_query=soldering+for+beginners+through+hole",
+          "kind": "video",
+          "minutes": 15
+        }
+      ]
+    }
+  ]
+}

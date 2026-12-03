@@ -1,0 +1,449 @@
+{
+  "summary": "An ESP32 reads two capacitive soil moisture sensors and a float switch in the tank. When a plant's soil is dry and the tank is not empty, it runs a 5 V pump for a short, capped burst through a logic-level MOSFET, then waits for the water to soak in before checking again. State is published over Wi-Fi. Everything low-voltage lives on one perfboard in a printed enclosure.",
+  "components": [
+    {
+      "id": "esp32",
+      "name": "ESP32 DevKit V1 (30-pin)",
+      "role": "Brain: reads sensors, drives the pump, reports over Wi-Fi",
+      "category": "microcontroller",
+      "key_specs": {
+        "MCU": "ESP32-WROOM-32",
+        "Logic level": "3.3 V",
+        "Wi-Fi": "2.4 GHz 802.11 b/g/n",
+        "ADC": "12-bit, use ADC1 pins (32-39) while Wi-Fi is on"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        52,
+        8,
+        28
+      ]
+    },
+    {
+      "id": "soil_sensor_1",
+      "name": "Capacitive soil moisture sensor v1.2 (plant 1)",
+      "role": "Measures soil moisture of plant 1",
+      "category": "sensor",
+      "key_specs": {
+        "Supply": "3.3-5.5 V",
+        "Output": "analog, ~1.2-3.0 V",
+        "Type": "capacitive, no exposed metal"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        23,
+        98,
+        2
+      ]
+    },
+    {
+      "id": "soil_sensor_2",
+      "name": "Capacitive soil moisture sensor v1.2 (plant 2)",
+      "role": "Measures soil moisture of plant 2",
+      "category": "sensor",
+      "key_specs": {
+        "Supply": "3.3-5.5 V",
+        "Output": "analog, ~1.2-3.0 V",
+        "Type": "capacitive, no exposed metal"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        23,
+        98,
+        2
+      ]
+    },
+    {
+      "id": "float_switch",
+      "name": "Mini float switch (tank low-level)",
+      "role": "Opens when the water level drops below the switch height",
+      "category": "sensor",
+      "key_specs": {
+        "Type": "reed + float, 2-wire",
+        "Rating": "10 W / 0.5 A (we use microamps)",
+        "Contacts": "no polarity"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        14,
+        35,
+        14
+      ]
+    },
+    {
+      "id": "pump",
+      "name": "5 V mini submersible pump",
+      "role": "Moves water from the tank to the plant through tubing",
+      "category": "actuator",
+      "key_specs": {
+        "Voltage": "3-6 V DC",
+        "Current": "about 200-300 mA at 5 V",
+        "Flow": "~80-120 L/h",
+        "Must be submerged": "yes, never run dry"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        25,
+        40,
+        25
+      ]
+    },
+    {
+      "id": "mosfet",
+      "name": "IRLZ44N logic-level N-MOSFET",
+      "role": "Low-side switch that lets a 3.3 V GPIO turn the pump on and off",
+      "category": "power",
+      "key_specs": {
+        "Vgs(th)": "1-2 V (fully on at 3.3 V)",
+        "Rds(on)": "~22 mOhm",
+        "Package": "TO-220",
+        "Pinout (front, left to right)": "Gate, Drain, Source"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        10,
+        16,
+        4.5
+      ]
+    },
+    {
+      "id": "flyback_diode",
+      "name": "1N5819 Schottky diode",
+      "role": "Flyback diode across the pump motor to absorb switching spikes",
+      "category": "passive",
+      "key_specs": {
+        "Rating": "40 V / 1 A",
+        "Orientation": "cathode (striped end) to pump +"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        6,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "r_gate",
+      "name": "220 ohm resistor (gate)",
+      "role": "Limits gate charge current from the GPIO into the MOSFET",
+      "category": "passive",
+      "key_specs": {
+        "Power": "1/4 W",
+        "Tolerance": "5 %"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        8,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "r_pulldown",
+      "name": "10 kilohm resistor (pull-down)",
+      "role": "Keeps the MOSFET off while the ESP32 boots or resets",
+      "category": "passive",
+      "key_specs": {
+        "Power": "1/4 W",
+        "Tolerance": "5 %"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        8,
+        3,
+        3
+      ]
+    },
+    {
+      "id": "psu",
+      "name": "5 V 2 A USB-C power supply",
+      "role": "Powers the ESP32 and the pump",
+      "category": "power",
+      "key_specs": {
+        "Output": "5 V, 2 A",
+        "Connector": "USB-C",
+        "Note": "A phone charger is fine"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        50,
+        30,
+        40
+      ]
+    },
+    {
+      "id": "usbc_breakout",
+      "name": "USB-C power breakout board",
+      "role": "Brings the charger's 5 V and GND to solderable pads (CC resistors fitted)",
+      "category": "connector",
+      "key_specs": {
+        "Pads": "VBUS, GND",
+        "CC1/CC2": "5.1 kOhm pull-downs on board",
+        "Max current": "3 A"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        16,
+        3,
+        12
+      ]
+    },
+    {
+      "id": "perfboard",
+      "name": "Perfboard 7 x 9 cm",
+      "role": "Holds and connects all through-hole parts",
+      "category": "mechanical",
+      "key_specs": {
+        "Pitch": "2.54 mm",
+        "Size": "70 x 90 mm",
+        "Type": "double-sided plated holes"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        90,
+        2,
+        70
+      ]
+    },
+    {
+      "id": "tubing",
+      "name": "Silicone tubing, 1 m",
+      "role": "Carries water from the pump to the plant",
+      "category": "mechanical",
+      "key_specs": {
+        "Inner diameter": "check the pump outlet, typically 5-6 mm",
+        "Length": "1 m"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        8,
+        100,
+        8
+      ]
+    },
+    {
+      "id": "jumper_wires",
+      "name": "Hookup wire and Dupont jumper set",
+      "role": "Connects sensors, pump and switch to the perfboard",
+      "category": "connector",
+      "key_specs": {
+        "Wire": "22 AWG stranded, plus pre-crimped Dupont jumpers"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        50,
+        6,
+        15
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "3D-printed enclosure (PLA or PETG)",
+      "role": "Splash-resistant housing for the electronics, with a lid lip and cable holes",
+      "category": "mechanical",
+      "key_specs": {
+        "Outer size": "110 x 80 x 45 mm",
+        "Wall": "2 mm",
+        "Print": "see cad stage"
+      },
+      "qty": 1,
+      "owned": false,
+      "size_mm": [
+        110,
+        45,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from_component": "psu",
+      "from_pin": "USB-C",
+      "to_component": "usbc_breakout",
+      "to_pin": "USB-C",
+      "signal": "power",
+      "note": "USB-C cable from the charger"
+    },
+    {
+      "from_component": "usbc_breakout",
+      "from_pin": "VBUS",
+      "to_component": "esp32",
+      "to_pin": "VIN",
+      "signal": "power",
+      "note": "5 V into the ESP32's VIN pin (its regulator makes 3.3 V)"
+    },
+    {
+      "from_component": "usbc_breakout",
+      "from_pin": "GND",
+      "to_component": "esp32",
+      "to_pin": "GND",
+      "signal": "ground",
+      "note": "Common ground"
+    },
+    {
+      "from_component": "usbc_breakout",
+      "from_pin": "VBUS",
+      "to_component": "pump",
+      "to_pin": "+",
+      "signal": "power",
+      "note": "Pump runs from the 5 V rail, not from the ESP32 pin"
+    },
+    {
+      "from_component": "pump",
+      "from_pin": "-",
+      "to_component": "mosfet",
+      "to_pin": "D",
+      "signal": "power",
+      "note": "MOSFET switches the pump's ground side"
+    },
+    {
+      "from_component": "mosfet",
+      "from_pin": "S",
+      "to_component": "usbc_breakout",
+      "to_pin": "GND",
+      "signal": "ground",
+      "note": "Source to the common ground"
+    },
+    {
+      "from_component": "esp32",
+      "from_pin": "GPIO26",
+      "to_component": "r_gate",
+      "to_pin": "1",
+      "signal": "pwm",
+      "note": "Pump control output (on/off, PWM possible)"
+    },
+    {
+      "from_component": "r_gate",
+      "from_pin": "2",
+      "to_component": "mosfet",
+      "to_pin": "G",
+      "signal": "pwm",
+      "note": "220 ohm in series with the gate"
+    },
+    {
+      "from_component": "r_pulldown",
+      "from_pin": "1",
+      "to_component": "mosfet",
+      "to_pin": "G",
+      "signal": "other",
+      "note": "10 kohm from gate to ground keeps the pump off during boot"
+    },
+    {
+      "from_component": "r_pulldown",
+      "from_pin": "2",
+      "to_component": "esp32",
+      "to_pin": "GND",
+      "signal": "ground",
+      "note": "Pull-down return"
+    },
+    {
+      "from_component": "flyback_diode",
+      "from_pin": "K",
+      "to_component": "pump",
+      "to_pin": "+",
+      "signal": "power",
+      "note": "Cathode (striped end) to pump +"
+    },
+    {
+      "from_component": "flyback_diode",
+      "from_pin": "A",
+      "to_component": "pump",
+      "to_pin": "-",
+      "signal": "power",
+      "note": "Anode to pump -"
+    },
+    {
+      "from_component": "esp32",
+      "from_pin": "3V3",
+      "to_component": "soil_sensor_1",
+      "to_pin": "VCC",
+      "signal": "power",
+      "note": "3.3 V keeps the sensor output within the ADC range"
+    },
+    {
+      "from_component": "esp32",
+      "from_pin": "GND",
+      "to_component": "soil_sensor_1",
+      "to_pin": "GND",
+      "signal": "ground",
+      "note": ""
+    },
+    {
+      "from_component": "soil_sensor_1",
+      "from_pin": "AOUT",
+      "to_component": "esp32",
+      "to_pin": "GPIO34",
+      "signal": "analog",
+      "note": "ADC1 channel 6 (input only)"
+    },
+    {
+      "from_component": "esp32",
+      "from_pin": "3V3",
+      "to_component": "soil_sensor_2",
+      "to_pin": "VCC",
+      "signal": "power",
+      "note": ""
+    },
+    {
+      "from_component": "esp32",
+      "from_pin": "GND",
+      "to_component": "soil_sensor_2",
+      "to_pin": "GND",
+      "signal": "ground",
+      "note": ""
+    },
+    {
+      "from_component": "soil_sensor_2",
+      "from_pin": "AOUT",
+      "to_component": "esp32",
+      "to_pin": "GPIO35",
+      "signal": "analog",
+      "note": "ADC1 channel 7 (input only)"
+    },
+    {
+      "from_component": "float_switch",
+      "from_pin": "1",
+      "to_component": "esp32",
+      "to_pin": "GPIO32",
+      "signal": "data",
+      "note": "Read with the internal pull-up enabled; LOW = water present"
+    },
+    {
+      "from_component": "float_switch",
+      "from_pin": "2",
+      "to_component": "esp32",
+      "to_pin": "GND",
+      "signal": "ground",
+      "note": "Other contact to ground"
+    }
+  ],
+  "power_notes": "One 5 V 2 A USB-C supply feeds the ESP32 (VIN) and the pump. The pump draws roughly 0.2-0.3 A, with a higher inrush at start, well within the supply rating. The ESP32's on-board regulator provides 3.3 V for the sensors (about 10 mA each). Keep the pump's current path (pump, MOSFET, ground) on thick traces or 22 AWG wire, and join it to the ESP32 ground at the USB-C breakout.",
+  "firmware_outline": [
+    "Connect to Wi-Fi and the MQTT broker (or expose a tiny status web page); reconnect automatically.",
+    "Every 30 s read each soil sensor 10 times and average to remove ADC noise; convert to percent using stored dry/wet calibration values.",
+    "Read the float switch with INPUT_PULLUP and debounce it for 2 s; publish a tank_low warning when it opens.",
+    "Watering rule: if moisture < threshold, tank is not low, and the cool-down (30 min) has elapsed, run the pump for 5 s.",
+    "Hard limits: maximum 20 s of pump runtime per hour and always switch the pump off in a watchdog or on Wi-Fi errors.",
+    "Publish moisture, pump state, tank state and last watering time; accept a manual 'water now' command and threshold updates."
+  ],
+  "safety_notes": [
+    "Low voltage only: never connect anything in this build to mains.",
+    "Never let the pump run dry: it overheats and wears out. The float switch and the runtime cap are both required.",
+    "Keep the perfboard above the water line and add a drip loop to every cable and tube so water cannot run into the enclosure.",
+    "Use a certified USB-C charger; do not power the pump from the ESP32's 3.3 V pin."
+  ]
+}

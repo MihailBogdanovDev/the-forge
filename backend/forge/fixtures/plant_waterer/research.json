@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "title": "Click & Grow Smart Garden",
+      "url": "https://www.clickandgrow.com/",
+      "kind": "product",
+      "summary": "Consumer countertop planter with built-in light, water reservoir and automatic watering. Closed ecosystem with proprietary plant pods.",
+      "takeaways": [
+        "Shows the appeal of a visible water tank with a low-level warning",
+        "Proprietary and pricey: a good reason to build your own for ordinary houseplants"
+      ]
+    },
+    {
+      "title": "GARDENA Smart Irrigation Control",
+      "url": "https://www.gardena.com/",
+      "kind": "product",
+      "summary": "Commercial app-controlled watering system for gardens and balconies, based on timers and optional soil moisture sensors.",
+      "takeaways": [
+        "Timer plus moisture threshold is the standard control strategy",
+        "Commercial systems add a maximum watering duration as a safety cut-off"
+      ]
+    },
+    {
+      "title": "ESP32 soil moisture projects (Hackaday.io)",
+      "url": "https://hackaday.io/search?term=plant+watering",
+      "kind": "project",
+      "summary": "Dozens of community builds around ESP32/ESP8266, capacitive sensors and small pumps, with logs and schematics.",
+      "takeaways": [
+        "Capacitive sensors are preferred: resistive probes corrode within weeks",
+        "Many builds cap each watering burst and add a cool-down time to avoid flooding"
+      ]
+    },
+    {
+      "title": "Automatic plant watering projects (Instructables)",
+      "url": "https://www.instructables.com/search/?q=automatic+plant+watering",
+      "kind": "project",
+      "summary": "Step-by-step beginner builds, mostly Arduino based, many with 3D printed or recycled-bottle reservoirs.",
+      "takeaways": [
+        "Tubing with a drip loop keeps water from running back along cables",
+        "Use a separate flyback diode on the pump, a frequent omission in beginner builds"
+      ]
+    },
+    {
+      "title": "ESP32 plant watering repositories (GitHub)",
+      "url": "https://github.com/search?q=esp32+plant+watering&type=repositories",
+      "kind": "project",
+      "summary": "Open-source firmware examples (Arduino, MicroPython, ESPHome) for moisture-driven pumping with MQTT reporting.",
+      "takeaways": [
+        "ESPHome can replace most custom firmware with a YAML file",
+        "Calibrate each sensor: raw ADC values differ between sensors and soils"
+      ]
+    },
+    {
+      "title": "Home Assistant: Plant Monitor integration",
+      "url": "https://www.home-assistant.io/integrations/plant/",
+      "kind": "article",
+      "summary": "Documentation for tracking moisture, light and temperature thresholds per plant and raising alerts when they are out of range.",
+      "takeaways": [
+        "Reuse Home Assistant's notification system instead of building a phone app",
+        "Define min/max moisture per plant, not one global value"
+      ]
+    },
+    {
+      "title": "ESP32 automatic plant watering (YouTube search)",
+      "url": "https://www.youtube.com/results?search_query=esp32+automatic+plant+watering",
+      "kind": "video",
+      "summary": "Video builds that walk through wiring a pump and capacitive sensors to an ESP32 and showing the result in an app.",
+      "takeaways": [
+        "Watch how builders mount the sensors so they are submerged only up to the marked line",
+        "Several videos run a pump dry by accident: add the tank-level check"
+      ]
+    }
+  ]
+}
