@@ -52,6 +52,7 @@ def create_app(store: Store | None = None, llm: LLM | None = None) -> FastAPI:
 
     app = FastAPI(title="The Forge", lifespan=lifespan)
     app.state.tasks = set()
+    app.state.runs = {}  # project id -> running asyncio.Task
     app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
     def get_project(id: str) -> Project:
@@ -82,8 +83,19 @@ def create_app(store: Store | None = None, llm: LLM | None = None) -> FastAPI:
 
         task = asyncio.create_task(run_project(project, llm=the_llm, store=store, emit_event=emit))
         app.state.tasks.add(task)
+        app.state.runs[project.id] = task
         task.add_done_callback(app.state.tasks.discard)
+        task.add_done_callback(lambda _t, pid=project.id: app.state.runs.pop(pid, None))
         return project
+
+    @app.post("/api/projects/{id}/stop", status_code=202)
+    async def stop_project(id: str):
+        get_project(id)
+        task = app.state.runs.get(id)
+        if task is None or task.done():
+            raise HTTPException(409, "project is not running")
+        task.cancel()
+        return {"stopping": True}
 
     @app.get("/api/projects/{id}", response_model=Project)
     async def read_project(id: str):

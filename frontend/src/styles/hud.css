@@ -197,6 +197,9 @@ button { font-family: inherit; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn.wide { width: 100%; margin-top: 10px; }
 .btn.small { font-size: 10px; padding: 6px 10px; }
+.btn.red { border-color: var(--red); color: var(--red); background: rgba(255, 93, 108, 0.12); text-shadow: 0 0 8px rgba(255, 93, 108, 0.6); }
+.btn.red:hover:not(:disabled) { background: rgba(255, 93, 108, 0.3); box-shadow: 0 0 20px rgba(255, 93, 108, 0.5); color: #fff; }
+.btn-row { display: flex; gap: 8px; }
 .error-box {
   margin-top: 10px;
   border: 1px solid var(--red);

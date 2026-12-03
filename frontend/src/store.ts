@@ -20,6 +20,7 @@ interface ForgeState {
   refreshProjects: () => Promise<void>
   openProject: (id: string) => Promise<void>
   forge: (prompt: string) => Promise<void>
+  stop: () => Promise<void>
   loadProject: (p: Project) => void
   selectPart: (id: string | null) => void
   hoverPart: (id: string | null) => void
@@ -123,6 +124,22 @@ export const useForge = create<ForgeState>((set, get) => {
         get().refreshProjects()
       } catch (e) {
         set({ error: `Could not start project: ${(e as Error).message}` })
+      }
+    },
+    stop: async () => {
+      const id = get().project?.id
+      if (!id) return
+      try {
+        await api.stopProject(id)
+        // the run's SSE stream delivers the final "stopped" state
+      } catch (e) {
+        // 409: it already finished; refresh so the UI stops showing "running"
+        api
+          .getProject(id)
+          .then((p) => {
+            if (get().project?.id === id) set({ project: p })
+          })
+          .catch(() => set({ error: `Could not stop project: ${(e as Error).message}` }))
       }
     },
     loadProject: (p) => {

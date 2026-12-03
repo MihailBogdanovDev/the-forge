@@ -1,6 +1,7 @@
 """Runs a project through the graph, persisting and emitting events as it goes."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Awaitable, Callable
 
@@ -11,6 +12,8 @@ from .nodes import NodeCtx
 from .store import Store
 
 log = logging.getLogger("forge.runner")
+
+STOPPED_MESSAGE = "stopped"
 
 OUTPUT_KEYS = ["brief", "prior_art", "design", "bom", "learning", "scene", "cad", "assessment", "guide"]
 
@@ -39,6 +42,12 @@ async def run_project(
             store.save(project)
             await emit_event({"type": "project", "project": project.model_dump(mode="json")})
         project.status = "error" if project.stages["intake"].state == "error" else "done"
+    except asyncio.CancelledError:
+        log.info("run %s stopped by user", project.id)
+        project.status = "error"
+        for st in project.stages.values():
+            if st.state in ("pending", "running"):
+                st.state, st.message = "error", STOPPED_MESSAGE
     except Exception as exc:  # noqa: BLE001
         log.exception("pipeline crashed")
         project.status = "error"

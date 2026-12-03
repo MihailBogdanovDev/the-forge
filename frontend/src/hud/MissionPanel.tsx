@@ -4,6 +4,8 @@ import { Panel } from './Panel'
 
 export function MissionPanel() {
   const forge = useForge((s) => s.forge)
+  const stop = useForge((s) => s.stop)
+  const [stopping, setStopping] = useState(false)
   const running = useForge((s) => s.project?.status === 'running')
   const error = useForge((s) => s.error)
   const [text, setText] = useState('')
@@ -21,9 +23,29 @@ export function MissionPanel() {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit()
         }}
       />
-      <button className="btn wide" disabled={running || !text.trim()} onClick={submit}>
-        {running ? 'FORGING…' : 'FORGE ▸'}
-      </button>
+      {running ? (
+        <div className="btn-row">
+          <button className="btn wide" disabled>
+            FORGING…
+          </button>
+          <button
+            className="btn wide red"
+            disabled={stopping}
+            title="Stop this run"
+            onClick={async () => {
+              setStopping(true)
+              await stop()
+              setStopping(false)
+            }}
+          >
+            {stopping ? 'STOPPING…' : '■ STOP'}
+          </button>
+        </div>
+      ) : (
+        <button className="btn wide" disabled={!text.trim()} onClick={submit}>
+          FORGE ▸
+        </button>
+      )}
       {error && <div className="error-box">{error}</div>}
     </Panel>
   )

@@ -31,6 +31,8 @@ export const createProject = (prompt: string) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt }),
   }).then(json<Project>)
+export const stopProject = (id: string) =>
+  fetch(`${BASE}/projects/${id}/stop`, { method: 'POST' }).then(json<{ stopping: boolean }>)
 export const getInventory = () => fetch(`${BASE}/inventory`).then(json<Inventory>)
 export const putInventory = (inv: Inventory) =>
   fetch(`${BASE}/inventory`, {

@@ -58,6 +58,10 @@ async def run_cad(script: str, out_dir: Path, timeout: float = 60.0) -> CadRunRe
         proc.kill()
         await proc.wait()
         return CadRunResult(False, error=f"CAD script timed out after {timeout:g} s")
+    except asyncio.CancelledError:  # run stopped by the user: don't leave the child behind
+        proc.kill()
+        await proc.wait()
+        raise
 
     if proc.returncode != 0:
         return CadRunResult(False, error=_tail(stderr.decode("utf-8", "replace")) or f"exit code {proc.returncode}")

@@ -112,3 +112,26 @@ def test_mark_interrupted(store):
     mark_interrupted(store)
     q = store.load(p.id)
     assert q.status == "error" and q.stages["intake"].state == "error" and "interrupted" in q.stages["intake"].message
+
+
+async def test_stop_running_project(store, monkeypatch):
+    monkeypatch.setenv("FORGE_MOCK_DELAY", "0.5")  # slow enough to stop mid-run
+    app = create_app(store=store, llm=MockLLM())
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:
+        pid = (await c.post("/api/projects", json={"prompt": "a plant waterer"})).json()["id"]
+        await asyncio.sleep(0.2)
+        r = await c.post(f"/api/projects/{pid}/stop")
+        assert r.status_code == 202
+        for t in list(app.state.tasks):
+            await t
+        p = (await c.get(f"/api/projects/{pid}")).json()
+        assert p["status"] == "error"
+        assert any(s["message"] == "stopped" for s in p["stages"].values())
+        assert all(s["state"] in ("done", "error", "skipped") for s in p["stages"].values())
+        assert pid not in app.state.runs
+        # stopping again: nothing to stop
+        assert (await c.post(f"/api/projects/{pid}/stop")).status_code == 409
+
+
+async def test_stop_unknown_project_404(client):
+    assert (await client.post("/api/projects/nope/stop")).status_code == 404
