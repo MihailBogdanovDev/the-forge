@@ -89,6 +89,11 @@ async def _build(c: Candidate, cache: PartlibCache, fetcher: Fetcher, gate: _Gat
     return meta
 
 
+async def materialize(c: Candidate, cache: PartlibCache, fetcher: Fetcher) -> dict:
+    """Fetch/build + convert one candidate and write its meta (no cache short-circuit); returns the meta dict."""
+    return await _build(c, cache, fetcher, _Gate(1))
+
+
 def _cached_meta(cache: PartlibCache, c: Candidate) -> dict | None:
     mp, gp = cache.meta(c.tier, c.key), cache.glb(c.tier, c.key)
     if not (mp.is_file() and gp.is_file()):

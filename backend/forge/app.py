@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -18,7 +19,9 @@ from .events import EventBus
 from .llm import LLM, MockLLM, get_llm, is_mock_mode
 from .logbus import read_log
 from .models import STAGES, Inventory, LogEntry, Project, ProjectSummary, StageStatus, new_project
-from .runner import STAGE_OUTPUT, run_project
+from .partlib.cache import default_cache
+from .partlib.catalog import load_catalog
+from .runner import STAGE_OUTPUT, rerun_stage, run_project
 from .store import Store, default_store
 
 FILE_RE = re.compile(r"^[\w.-]+\.(stl|glb)$")
@@ -55,6 +58,18 @@ def create_app(store: Store | None = None, llm: LLM | None = None) -> FastAPI:
     app.state.tasks = set()
     app.state.runs = {}  # project id -> running asyncio.Task
     app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
+
+    cache = default_cache()  # resolved at creation so FORGE_DATA_DIR is respected
+    glb_dir = cache.root / "glb"
+    glb_dir.mkdir(parents=True, exist_ok=True)
+
+    class _GlbFiles(StaticFiles):
+        def file_response(self, *a, **kw):
+            resp = super().file_response(*a, **kw)
+            resp.headers["content-type"] = "model/gltf-binary"
+            return resp
+
+    app.mount("/partlib/glb", _GlbFiles(directory=glb_dir), name="partlib-glb")
 
     def get_project(id: str) -> Project:
         try:
@@ -109,6 +124,46 @@ def create_app(store: Store | None = None, llm: LLM | None = None) -> FastAPI:
         store.save(project)
         launch(project, llm or get_llm(), keep)
         return project
+
+    @app.post("/api/projects/{id}/models", status_code=202, response_model=Project)
+    async def rerun_models(id: str):
+        project = get_project(id)
+        task = app.state.runs.get(id)
+        if task is not None and not task.done():
+            raise HTTPException(409, "project is already running")
+        if project.scene is None:
+            raise HTTPException(409, "project has no scene to resolve models for")
+        project.status = "running"
+        store.save(project)
+
+        async def emit(event: dict) -> None:
+            await bus.publish(project.id, event)
+
+        task = asyncio.create_task(
+            rerun_stage(project, "models", llm=llm or get_llm(), store=store, emit_event=emit)
+        )
+        app.state.tasks.add(task)
+        app.state.runs[id] = task
+        task.add_done_callback(app.state.tasks.discard)
+        task.add_done_callback(lambda _t, pid=id: app.state.runs.pop(pid, None))
+        return project
+
+    @app.get("/api/partlib/catalog")
+    async def partlib_catalog():
+        out = []
+        for e in load_catalog():
+            glb_url, bbox = None, None
+            if cache.glb(e.tier, e.key).is_file():
+                glb_url = cache.url(e.tier, e.key)
+                try:
+                    bbox = json.loads(cache.meta(e.tier, e.key).read_text(encoding="utf-8")).get("bbox_mm")
+                except (OSError, ValueError):
+                    bbox = None
+            out.append({
+                "key": e.key, "tier": e.tier, "title": e.title, "glb_url": glb_url, "bbox_mm": bbox,
+                "size_mm": e.size_mm, "license": e.license, "attribution": e.attribution,
+            })
+        return out
 
     @app.get("/api/projects/{id}/log", response_model=list[LogEntry])
     async def project_log(id: str):

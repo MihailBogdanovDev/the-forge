@@ -106,3 +106,53 @@ async def run_project(
     await emit_event({"type": "project", "project": project.model_dump(mode="json")})
     await emit_event({"type": "done"})
     return project
+
+
+async def rerun_stage(
+    project: Project, name: str, *, llm: LLM, store: Store, emit_event: Callable[[dict], Awaitable[None]],
+) -> Project:
+    """Re-run a single deterministic stage (no LLM cost) and leave every other stage's output/status untouched."""
+    from .graph import REQUIRES, _NODES, stage_node  # noqa: PLC0415
+
+    field = STAGE_OUTPUT[name]
+    old = project.stages.get(name)
+    attempt = (old.attempt if old else 1) + 1
+    project.stages[name] = StageStatus(attempt=attempt)
+    project.status = "running"
+    store.save(project)
+
+    async def emit_stage(n: str, status: StageStatus) -> None:
+        project.stages[n] = status
+        await emit_event({"type": "stage", "stage": n, **status.model_dump(mode="json")})
+
+    plog = logbus.ProjectLog(store, project.id, emit_event)
+    ctx = NodeCtx(
+        llm=llm, store=store, project_id=project.id, inventory=store.load_inventory(), emit=emit_stage,
+        attempts={name: attempt},
+    )
+    state = {k: getattr(project, STAGE_OUTPUT[k]) for k in REQUIRES[name] if getattr(project, STAGE_OUTPUT[k]) is not None}
+    node = stage_node(name, _NODES[name].run, REQUIRES[name])
+    with logbus.use_project_log(plog):
+        plog.log("info", f"re-resolving {name}")
+        try:
+            out = await node(state, {"configurable": {"ctx": ctx}})
+            if out.get(field) is not None:
+                setattr(project, field, out[field])
+            for n, st in (out.get("stages") or {}).items():
+                project.stages[n] = st
+        except asyncio.CancelledError:
+            plog.log("warn", "stop requested")
+            st = project.stages.get(name)
+            if st and st.state in ("pending", "running"):
+                st.state, st.message = "error", STOPPED_MESSAGE
+        except Exception as exc:  # noqa: BLE001
+            log.exception("stage rerun crashed")
+            plog.log("error", f"{name} rerun crashed: {exc}")
+            project.stages[name] = StageStatus(state="error", message=str(exc), attempt=attempt)
+        project.status = "done" if all(project.stages[s].state == "done" for s in ("intake", "design")) else "error"
+        await emit_event({"type": "project", "project": project.model_dump(mode="json")})
+    await plog.flush()
+    store.save(project)
+    await emit_event({"type": "project", "project": project.model_dump(mode="json")})
+    await emit_event({"type": "done"})
+    return project
