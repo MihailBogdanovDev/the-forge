@@ -178,3 +178,39 @@ def test_node_mock_mode_offline(tmp_path, monkeypatch):
     out = asyncio.run(node.run({"scene": scene(part("a"))}, None))
     assert out["models"].parts["a"].tier == "procedural"
     assert "offline" in out["models"].parts["a"].note
+
+
+def _lib_cand_for_eink(monkeypatch, bbox):
+    import sys
+    import types
+
+    def build(key, dst):
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(b"glb")
+        return ConvertResult(bbox_mm=bbox, triangles=1, warnings=[])
+
+    mod = types.ModuleType("forge.partlib.library")
+    mod.build_library_model = build
+    monkeypatch.setitem(sys.modules, "forge.partlib.library", mod)
+    lib = resolve.Candidate(tier="library", key="epaper_29_module", source="script",
+                            location="epaper_29_module", implicit=True)
+    monkeypatch.setattr(resolve, "candidates", lambda p, d: [lib])
+
+
+def test_implicit_library_rejected_when_size_off(tmp_path, monkeypatch):
+    _lib_cand_for_eink(monkeypatch, [89, 7, 38])
+    a = asyncio.run(resolve.resolve_part(part(size=(40, 5, 30), kicad=None, model="display_eink"),
+                                         PartlibCache(tmp_path), FakeFetcher()))
+    assert a.tier == "procedural" and "size mismatch (implicit)" in a.note
+
+
+def test_implicit_library_accepted_when_size_close_and_noted(tmp_path, monkeypatch):
+    _lib_cand_for_eink(monkeypatch, [89, 7, 38])
+    a = asyncio.run(resolve.resolve_part(part(size=(88, 7, 38), kicad=None, model="display_eink"),
+                                         PartlibCache(tmp_path), FakeFetcher()))
+    assert a.tier == "library" and "implicit match" in a.note
+
+
+def test_explicit_candidate_keeps_3x_limit():
+    assert resolve._size_problem([89, 7, 38], [40, 5, 30]) is None
+    assert resolve._size_problem([89, 7, 38], [40, 5, 30], True)

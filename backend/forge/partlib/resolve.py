@@ -29,13 +29,14 @@ class _Gate:
         return self.locks.setdefault((tier, key), asyncio.Lock())
 
 
-def _size_problem(bbox: list[float], want: list[float]) -> str | None:
+def _size_problem(bbox: list[float], want: list[float], implicit: bool = False) -> str | None:
+    limit = 1.6 if implicit else 3
     a, b = sorted(bbox), sorted(want)
     for x, y in zip(a, b):
         x, y = max(x, 0.5), max(y, 0.5)
-        if max(x, y) / min(x, y) > 3:
+        if max(x, y) / min(x, y) > limit:
             fmt = lambda v: "x".join(f"{n:g}" for n in v)  # noqa: E731
-            return f"size mismatch {fmt(bbox)} vs {fmt(want)}"
+            return f"size mismatch{' (implicit)' if implicit else ''} {fmt(bbox)} vs {fmt(want)}"
     return None
 
 
@@ -126,11 +127,11 @@ async def resolve_part(part: ScenePart, cache: PartlibCache, fetcher: Fetcher, i
                 meta = _cached_meta(cache, c)
                 if meta is None:
                     meta = await _build(c, cache, fetcher, gate)
-            problem = _size_problem(meta["bbox_mm"], part.size_mm)
+            problem = _size_problem(meta["bbox_mm"], part.size_mm, c.implicit)
             if problem:
                 notes.append(f"{c.tier} {c.key}: {problem}")
                 continue
-            return _asset(c, cache, meta)
+            return _asset(c, cache, meta, "implicit match" if c.implicit else "")
         except ImportError:
             notes.append(f"{c.tier} {c.key}: library model not available")
         except KeyError as e:

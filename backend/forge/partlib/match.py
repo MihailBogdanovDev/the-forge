@@ -24,6 +24,25 @@ class Candidate(BaseModel):
     source: Literal["user", "url", "local", "script"]
     location: str
     entry: CatalogEntry | None = None
+    implicit: bool = False  # guessed from the part's v2 `model` key only, not from explicit evidence
+
+
+# Default KiCad 3D models per PartModel key, used when the part carries no kicad hint.
+IMPLICIT_KICAD: dict[str, tuple[str, str]] = {
+    "resistor": ("Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"),
+    "led_5mm": ("LED_THT", "LED_D5.0mm"),
+    "push_button": ("Button_Switch_THT", "SW_PUSH_6mm_H5mm"),
+    "capacitor_electrolytic": ("Capacitor_THT", "CP_Radial_D5.0mm_P2.00mm"),
+    "diode": ("Diode_THT", "D_DO-41_SOD81_P10.16mm_Horizontal"),
+    "mosfet_to220": ("Package_TO_SOT_THT", "TO-220-3_Vertical"),
+    "potentiometer": ("Potentiometer_THT", "Potentiometer_Bourns_3296W_Vertical"),
+    "buzzer": ("Buzzer_Beeper", "Buzzer_12x9.5RM7.6"),
+    "terminal_block": ("TerminalBlock_Phoenix", "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"),
+    "jst_connector": ("Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"),
+    "battery_holder": ("Battery", "BatteryHolder_Keystone_1042_1x18650"),
+}
+# Default vendor catalog entries per PartModel key.
+IMPLICIT_VENDOR: dict[str, str] = {"lipo_pouch": "adafruit_lipo_500mah"}
 
 
 def _user(part: ScenePart, user_dir: Path) -> list[Candidate]:
@@ -54,8 +73,8 @@ def _vendor(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
     return [Candidate(tier="vendor", key=found.key, source="url", location=found.source_url, entry=found)]
 
 
-def _kicad(part: ScenePart) -> list[Candidate]:
-    hint = part.cad.kicad if part.cad else None
+def _kicad(part: ScenePart, hint: str | None = None, implicit: bool = False) -> list[Candidate]:
+    hint = hint or (part.cad.kicad if part.cad else None)
     if not hint:
         return []
     m = re.match(r"^\s*([^/:]+)[/:](.+?)\s*$", hint)
@@ -71,28 +90,43 @@ def _kicad(part: ScenePart) -> list[Candidate]:
         for n in ([name, real] if real and real != name else [name]):
             f = local / f"{lib}.3dshapes" / f"{n}.step"
             if f.is_file():
-                return [Candidate(tier="kicad", key=f"{lib}__{n}", source="local", location=str(f))]
+                return [Candidate(tier="kicad", key=f"{lib}__{n}", source="local", location=str(f), implicit=implicit)]
     if real:
-        return [Candidate(tier="kicad", key=f"{lib}__{real}", source="url", location=kicad_raw_url(lib, real))]
+        return [Candidate(tier="kicad", key=f"{lib}__{real}", source="url", location=kicad_raw_url(lib, real), implicit=implicit)]
     return []
+
+
+def _kicad_implicit(part: ScenePart) -> list[Candidate]:
+    if part.cad and part.cad.kicad is not None:  # any explicit hint (even unresolvable) suppresses the guess
+        return []
+    d = IMPLICIT_KICAD.get(part.model)
+    return _kicad(part, f"{d[0]}/{d[1]}", implicit=True) if d else []
+
+
+def _vendor_implicit(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
+    key = IMPLICIT_VENDOR.get(part.model)
+    e = next((e for e in entries if e.tier == "vendor" and e.key == key and e.source_url), None) if key else None
+    return [Candidate(tier="vendor", key=e.key, source="url", location=e.source_url, entry=e, implicit=True)] if e else []
 
 
 def _library(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
     libs = [e for e in entries if e.tier == "library"]
-    found = None
+    found, implicit = None, False
     if part.cad and part.cad.catalog_key:
         found = next((e for e in libs if e.key == part.cad.catalog_key), None)
     if not found:
         found = next((e for e in libs if part.model in e.models), None)
+        implicit = found is not None
     if not found:
         return []
-    return [Candidate(tier="library", key=found.key, source="script", location=found.key, entry=found)]
+    return [Candidate(tier="library", key=found.key, source="script", location=found.key, entry=found, implicit=implicit)]
 
 
 def candidates(part: ScenePart, user_dir: Path) -> list[Candidate]:
     entries = load_catalog()
     out: list[Candidate] = []
-    steps = [] if part.is_context else [lambda: _user(part, user_dir), lambda: _vendor(part, entries), lambda: _kicad(part)]
+    steps = [] if part.is_context else [lambda: _user(part, user_dir), lambda: _vendor(part, entries), lambda: _kicad(part),
+                                                      lambda: _kicad_implicit(part), lambda: _vendor_implicit(part, entries)]
     steps.append(lambda: _library(part, entries))
     for step in steps:
         try:

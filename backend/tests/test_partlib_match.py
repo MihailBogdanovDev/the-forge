@@ -127,3 +127,43 @@ def test_library_models_are_valid_partmodel_keys():
 
 def test_norm():
     assert match.norm("ESP32-DevKitC v4!") == "esp32devkitcv4"
+
+
+def _real_index(monkeypatch=None):
+    return KicadIndex.load()
+
+
+def test_implicit_kicad_names_exist_in_shipped_index():
+    idx = KicadIndex.load()
+    assert idx.libs, "shipped KiCad index missing"
+    for model, (lib, name) in match.IMPLICIT_KICAD.items():
+        assert model in PART_MODEL_KEYS, model
+        assert idx.exists(lib, name), f"{model}: {lib}/{name}"
+
+
+def test_implicit_kicad_default_for_resistor_is_implicit(tmp_path):
+    cs = match.candidates(part(model="resistor"), tmp_path)
+    k = [c for c in cs if c.tier == "kicad"]
+    assert len(k) == 1 and k[0].implicit is True and k[0].key.startswith("Resistor_THT__R_Axial")
+
+
+def test_explicit_kicad_hint_not_implicit_and_suppresses_default(tmp_path):
+    idx = KicadIndex.load()
+    cs = match.candidates(part(model="resistor", cad=CadHint(kicad="LED_THT/LED_D5.0mm")), tmp_path)
+    k = [c for c in cs if c.tier == "kicad"]
+    assert len(k) == 1 and k[0].implicit is False and k[0].key == "LED_THT__LED_D5.0mm"
+    assert idx.exists("LED_THT", "LED_D5.0mm")
+
+
+def test_implicit_flags_by_source(tmp_path):
+    (tmp_path / "myled.step").write_bytes(b"x")
+    u = match.candidates(part(model="led_5mm", cad=CadHint(mpn="myled")), tmp_path)
+    assert u[0].tier == "user" and u[0].implicit is False
+    v = match.candidates(part(cad=CadHint(catalog_key="adafruit_lipo_500mah")), tmp_path)
+    assert v[0].tier == "vendor" and not v[0].implicit
+    v = match.candidates(part(model="lipo_pouch"), tmp_path)
+    assert v[0].tier == "vendor" and v[0].key == "adafruit_lipo_500mah" and v[0].implicit
+    lib = match.candidates(part(model="display_eink"), tmp_path)
+    assert lib[-1].tier == "library" and lib[-1].implicit
+    lib = match.candidates(part(cad=CadHint(catalog_key="epaper_29_module")), tmp_path)
+    assert lib[-1].tier == "library" and not lib[-1].implicit
