@@ -214,3 +214,8 @@ def test_implicit_library_accepted_when_size_close_and_noted(tmp_path, monkeypat
 def test_explicit_candidate_keeps_3x_limit():
     assert resolve._size_problem([89, 7, 38], [40, 5, 30]) is None
     assert resolve._size_problem([89, 7, 38], [40, 5, 30], True)
+
+
+def test_implicit_small_part_uses_explicit_limit():
+    assert resolve._size_problem([10.2, 2.5, 2.5], [6.3, 2.5, 2.5], True) is None
+    assert resolve._size_problem([89, 7, 38], [40, 5, 30], True)  # large part keeps 1.6

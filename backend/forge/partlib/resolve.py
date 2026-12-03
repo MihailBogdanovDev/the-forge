@@ -29,8 +29,15 @@ class _Gate:
         return self.locks.setdefault((tier, key), asyncio.Lock())
 
 
+SMALL_PART_MM = 20.0
+IMPLICIT_MAX_RATIO = 1.6
+EXPLICIT_MAX_RATIO = 3.0
+
+
 def _size_problem(bbox: list[float], want: list[float], implicit: bool = False) -> str | None:
-    limit = 1.6 if implicit else 3
+    limit = EXPLICIT_MAX_RATIO
+    if implicit and not (max(bbox) < SMALL_PART_MM and max(want) < SMALL_PART_MM):
+        limit = IMPLICIT_MAX_RATIO
     a, b = sorted(bbox), sorted(want)
     for x, y in zip(a, b):
         x, y = max(x, 0.5), max(y, 0.5)
