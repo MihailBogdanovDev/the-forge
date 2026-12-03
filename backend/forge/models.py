@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 StageName = Literal[
     "intake", "research", "design", "source_parts", "learn", "scene", "models", "cad", "assess", "guide"
@@ -192,11 +192,17 @@ PartModel = Literal[
 PART_MODEL_KEYS: tuple[str, ...] = get_args(PartModel)
 
 
-class CadHint(BaseModel):
-    """Optional hints that help the models stage find a real CAD model for a part."""
-    mpn: str | None = None
-    catalog_key: str | None = None
-    kicad: str | None = None          # "Library/ModelName", e.g. "LED_THT/LED_D5.0mm"
+def _legacy_cad(v):
+    """Old saved projects stored the hint as {"mpn","catalog_key","kicad"}; collapse it to the string form."""
+    if isinstance(v, dict):
+        if v.get("catalog_key"):
+            return f"catalog:{v['catalog_key']}"
+        if v.get("kicad"):
+            return f"kicad:{v['kicad']}"
+        if v.get("mpn"):
+            return f"mpn:{v['mpn']}"
+        return None
+    return v
 
 
 class ScenePart(BaseModel):
@@ -215,7 +221,14 @@ class ScenePart(BaseModel):
     mount: Literal["enclosure", "lid", "external"] = "enclosure"
     explode_order: int = 0            # 0 comes out first after the lid; equal numbers move together
     is_context: bool = False          # scenery that is not bought (plant pot, water tank): not in the BOM
-    cad: CadHint | None = None        # optional hint for the models stage
+    # optional CAD hint for the models stage, one string (kept a plain str so the LLM schema stays small):
+    # "catalog:<key>", "kicad:<Lib>/<Name>" or "mpn:<part number>" (case-insensitive prefix)
+    cad: str | None = None
+
+    @field_validator("cad", mode="before")
+    @classmethod
+    def _cad_legacy(cls, v):
+        return _legacy_cad(v)
 
 
 class SceneWire(BaseModel):

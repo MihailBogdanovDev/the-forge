@@ -233,11 +233,6 @@ export type PartModel = (typeof PART_MODELS)[number]
 
 export type Mount = 'enclosure' | 'lid' | 'external'
 
-export interface CadHint {
-  mpn?: string | null
-  catalog_key?: string | null
-  kicad?: string | null
-}
 
 export interface Asset {
   tier: 'user' | 'vendor' | 'kicad' | 'library' | 'procedural'
@@ -271,7 +266,7 @@ export interface ScenePart {
   mount?: Mount
   explode_order?: number
   is_context?: boolean
-  cad?: CadHint | null
+  cad?: string | null  // "catalog:<key>" | "kicad:<Lib>/<Name>" | "mpn:<part number>"
 }
 
 export interface Standoff {

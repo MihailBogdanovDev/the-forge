@@ -2,10 +2,25 @@ import json
 
 import pytest
 
-from forge.models import CadHint, PART_MODEL_KEYS, ScenePart
+from forge.models import PART_MODEL_KEYS, ScenePart
 from forge.partlib import catalog as cat
 from forge.partlib import match
 from forge.partlib.kicad_index import KicadIndex, kicad_raw_url
+
+
+def test_parse_cad_ref():
+    p = match.parse_cad_ref
+    assert p("catalog:esp32_devkitc_v4") == ("esp32_devkitc_v4", None, None)
+    assert p("kicad:LED_THT/LED_D5.0mm") == (None, "LED_THT/LED_D5.0mm", None)
+    assert p("kicad:LED_THT:LED_D5.0mm") == (None, "LED_THT:LED_D5.0mm", None)
+    assert p("mpn:BH1750") == (None, None, "BH1750")
+    assert p("  CATALOG: Foo ") == ("Foo", None, None)
+    assert p("KiCad:A/B") == (None, "A/B", None)
+    assert p("MPN:3405") == (None, None, "3405")
+    assert p("BH1750") == (None, None, "BH1750")
+    assert p("some garbage: here") == (None, None, "some garbage: here")
+    assert p("catalog:") == (None, None, None) and p("kicad:") == (None, "", None)
+    assert p("") == (None, None, None) and p(None) == (None, None, None)
 
 
 def part(**kw):
@@ -24,7 +39,7 @@ def no_local_kicad(monkeypatch):
 def test_user_dropin_wins_case_insensitive(tmp_path):
     (tmp_path / "ESP32_DevKitC_V4.STP").write_bytes(b"x")
     (tmp_path / "other.step").write_bytes(b"x")
-    p = part(cad=CadHint(catalog_key="esp32_devkitc_v4"))
+    p = part(cad="catalog:esp32_devkitc_v4")
     c = match.candidates(p, tmp_path)
     assert c[0].tier == "user" and c[0].source == "local"
     assert c[0].location.endswith("ESP32_DevKitC_V4.STP")
@@ -32,10 +47,10 @@ def test_user_dropin_wins_case_insensitive(tmp_path):
 
 
 def test_catalog_by_key_then_by_mpn_alias(tmp_path):
-    c = match.candidates(part(cad=CadHint(catalog_key="adafruit_huzzah32_feather")), tmp_path)
+    c = match.candidates(part(cad="catalog:adafruit_huzzah32_feather"), tmp_path)
     assert c[0].tier == "vendor" and c[0].entry.key == "adafruit_huzzah32_feather"
     assert c[0].source == "url" and c[0].location.startswith("https://")
-    c = match.candidates(part(cad=CadHint(mpn="3405")), tmp_path)
+    c = match.candidates(part(cad="mpn:3405"), tmp_path)
     assert c[0].entry.key == "adafruit_huzzah32_feather"
     c = match.candidates(part(label="ESP32 Feather"), tmp_path)
     assert c[0].entry.key == "adafruit_huzzah32_feather"
@@ -56,23 +71,23 @@ def test_unknown_license_entry_skipped(tmp_path, monkeypatch):
     cat.load_catalog.cache_clear()
     try:
         assert [e.key for e in cat.load_catalog()] == ["good"]
-        assert match.candidates(part(label="badpart", cad=CadHint(catalog_key="bad")), tmp_path / "u") == []
+        assert match.candidates(part(label="badpart", cad="catalog:bad"), tmp_path / "u") == []
     finally:
         cat.load_catalog.cache_clear()
 
 
 def test_kicad_exact_then_closest_same_lib_only(tmp_path):
-    c = match.candidates(part(cad=CadHint(kicad="LED_THT/LED_D5.0mm")), tmp_path)
+    c = match.candidates(part(cad="kicad:LED_THT/LED_D5.0mm"), tmp_path)
     k = [x for x in c if x.tier == "kicad"]
     assert k and k[0].key == "LED_THT__LED_D5.0mm" and k[0].source == "url"
     assert k[0].location == kicad_raw_url("LED_THT", "LED_D5.0mm")
-    c = match.candidates(part(cad=CadHint(kicad="LED_THT:led_d5.0mm")), tmp_path)
+    c = match.candidates(part(cad="kicad:LED_THT:led_d5.0mm"), tmp_path)
     assert [x.key for x in c if x.tier == "kicad"] == ["LED_THT__LED_D5.0mm"]
     # close name, same lib: corrected
-    c = match.candidates(part(cad=CadHint(kicad="LED_THT/LED_D5.0 mm")), tmp_path)
+    c = match.candidates(part(cad="kicad:LED_THT/LED_D5.0 mm"), tmp_path)
     assert [x.key for x in c if x.tier == "kicad"] == ["LED_THT__LED_D5.0mm"]
     # same name in a different lib is NOT matched
-    c = match.candidates(part(cad=CadHint(kicad="Resistor_THT/LED_D5.0mm")), tmp_path)
+    c = match.candidates(part(cad="kicad:Resistor_THT/LED_D5.0mm"), tmp_path)
     assert not [x for x in c if x.tier == "kicad"]
     assert KicadIndex.load().closest("Resistor_THT", "LED_D5.0mm") is None
 
@@ -82,21 +97,21 @@ def test_kicad_local_dir_preferred(tmp_path, monkeypatch):
     d.mkdir(parents=True)
     (d / "LED_D5.0mm.step").write_bytes(b"x")
     monkeypatch.setattr(match, "local_kicad_dir", lambda: tmp_path / "k")
-    c = match.candidates(part(cad=CadHint(kicad="LED_THT/LED_D5.0mm")), tmp_path / "u")
+    c = match.candidates(part(cad="kicad:LED_THT/LED_D5.0mm"), tmp_path / "u")
     k = [x for x in c if x.tier == "kicad"][0]
     assert k.source == "local" and k.location.endswith("LED_D5.0mm.step")
 
 
 def test_kicad_typo_below_cutoff_falls_through_no_raise(tmp_path):
     for hint in ("LED_THT/Zzzzzz", "Nope/Nope", "garbage", "", "/", "LED_THT/"):
-        c = match.candidates(part(model="led_5mm", cad=CadHint(kicad=hint)), tmp_path)
+        c = match.candidates(part(model="led_5mm", cad=f"kicad:{hint}"), tmp_path)
         assert not [x for x in c if x.tier == "kicad"]
 
 
 def test_context_prop_goes_to_library_tier(tmp_path):
     (tmp_path / "plant_pot.step").write_bytes(b"x")
     p = part(model="plant_pot", is_context=True, label="Plant pot",
-             cad=CadHint(catalog_key="plant_pot", kicad="LED_THT/LED_D5.0mm"))
+             cad="catalog:plant_pot")
     c = match.candidates(p, tmp_path)
     assert [x.tier for x in c] == ["library"]
     assert c[0].source == "script" and c[0].location == "plant_pot"
@@ -149,7 +164,7 @@ def test_implicit_kicad_default_for_resistor_is_implicit(tmp_path):
 
 def test_explicit_kicad_hint_not_implicit_and_suppresses_default(tmp_path):
     idx = KicadIndex.load()
-    cs = match.candidates(part(model="resistor", cad=CadHint(kicad="LED_THT/LED_D5.0mm")), tmp_path)
+    cs = match.candidates(part(model="resistor", cad="kicad:LED_THT/LED_D5.0mm"), tmp_path)
     k = [c for c in cs if c.tier == "kicad"]
     assert len(k) == 1 and k[0].implicit is False and k[0].key == "LED_THT__LED_D5.0mm"
     assert idx.exists("LED_THT", "LED_D5.0mm")
@@ -157,13 +172,13 @@ def test_explicit_kicad_hint_not_implicit_and_suppresses_default(tmp_path):
 
 def test_implicit_flags_by_source(tmp_path):
     (tmp_path / "myled.step").write_bytes(b"x")
-    u = match.candidates(part(model="led_5mm", cad=CadHint(mpn="myled")), tmp_path)
+    u = match.candidates(part(model="led_5mm", cad="mpn:myled"), tmp_path)
     assert u[0].tier == "user" and u[0].implicit is False
-    v = match.candidates(part(cad=CadHint(catalog_key="adafruit_lipo_500mah")), tmp_path)
+    v = match.candidates(part(cad="catalog:adafruit_lipo_500mah"), tmp_path)
     assert v[0].tier == "vendor" and not v[0].implicit
     v = match.candidates(part(model="lipo_pouch"), tmp_path)
     assert v[0].tier == "vendor" and v[0].key == "adafruit_lipo_500mah" and v[0].implicit
     lib = match.candidates(part(model="display_eink"), tmp_path)
     assert lib[-1].tier == "library" and lib[-1].implicit
-    lib = match.candidates(part(cad=CadHint(catalog_key="epaper_29_module")), tmp_path)
+    lib = match.candidates(part(cad="catalog:epaper_29_module"), tmp_path)
     assert lib[-1].tier == "library" and not lib[-1].implicit

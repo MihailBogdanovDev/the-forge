@@ -3,7 +3,7 @@ import asyncio
 import pytest
 
 from forge import llm
-from forge.models import CadHint, Scene, ScenePart
+from forge.models import Scene, ScenePart
 from forge.nodes import models as node
 from forge.partlib import convert as convert_mod
 from forge.partlib import match, resolve
@@ -43,7 +43,7 @@ def env(monkeypatch):
 
 def part(pid="p1", size=(20, 10, 10), kicad="LED_THT/LED_D5.0mm", **kw):
     return ScenePart(id=pid, label=pid, size_mm=list(size), position_mm=[0, 0, 0],
-                     cad=CadHint(kicad=kicad) if kicad else None, **kw)
+                     cad=f"kicad:{kicad}" if kicad else None, **kw)
 
 
 def scene(*parts):

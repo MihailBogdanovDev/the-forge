@@ -131,10 +131,10 @@ SYSTEM_SCENE = PERSONA + (
     "a perfboard); external parts and props sit outside the case, near it, on the bench; the bench layout (position_mm) "
     "is spread out without overlaps starting at least 60 mm to the +X side of the enclosure's right face; bench y is "
     "half the part's height so parts rest on the bench.\n"
-    "REAL MODELS: each part may carry an optional `cad` hint that helps find a real 3D model: `mpn` (manufacturer part "
-    "number), `catalog_key` (one of the catalog keys below) and `kicad` (a KiCad 3D library model as "
-    "\"Library/ModelName\", e.g. \"LED_THT/LED_D5.0mm\"). Omit any field you are unsure of; a wrong guess only costs a "
-    "fallback to the generic model.\n"
+    "REAL MODELS: each part may carry an optional `cad` string that helps find a real 3D model, in one of three forms: "
+    "\"catalog:<key>\" (one of the catalog keys below, e.g. catalog:esp32_devkitc_v4), \"kicad:<Library>/<ModelName>\" "
+    "(a KiCad 3D library model, e.g. kicad:LED_THT/LED_D5.0mm) or \"mpn:<part number>\" (manufacturer part number, "
+    "e.g. mpn:BH1750). Omit cad if unsure; a wrong guess only costs a fallback to the generic model.\n"
     "CATALOG KEYS:\n{catalog_keys}"
 )
 

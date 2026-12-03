@@ -39,7 +39,7 @@
     {
       "id": "esp32",
       "label": "ESP32 DevKit",
-      "cad": {"catalog_key": "esp32_devkitc_v4"},
+      "cad": "catalog:esp32_devkitc_v4",
       "shape": "board",
       "size_mm": [
         52.0,
@@ -495,7 +495,7 @@
     {
       "id": "pump",
       "label": "5V pump",
-      "cad": {"catalog_key": "pump_mini_dc"},
+      "cad": "catalog:pump_mini_dc",
       "shape": "cylinder",
       "size_mm": [
         25.0,

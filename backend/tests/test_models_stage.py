@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from forge.models import (
-    STAGES, Asset, CadHint, Project, Scene, ScenePart, SceneAssets, new_project,
+    STAGES, Asset, Project, Scene, ScenePart, SceneAssets, new_project,
 )
 from forge.nodes.models import fitted_scene
 
@@ -40,14 +40,30 @@ def test_old_project_without_models_output_loads():
 
 
 def test_scene_part_accepts_cad_hint():
-    p = ScenePart.model_validate({
-        "id": "led", "label": "LED", "size_mm": [5, 8, 5], "position_mm": [0, 0, 0],
-        "cad": {"kicad": "LED_THT/LED_D5.0mm"},
-    })
-    assert p.cad == CadHint(kicad="LED_THT/LED_D5.0mm")
-    assert p.cad.mpn is None and _part("x", [1, 1, 1]).cad is None
+    base = {"id": "led", "label": "LED", "size_mm": [5, 8, 5], "position_mm": [0, 0, 0]}
+    assert ScenePart.model_validate({**base, "cad": "kicad:LED_THT/LED_D5.0mm"}).cad == "kicad:LED_THT/LED_D5.0mm"
+    assert _part("x", [1, 1, 1]).cad is None
     fx = Path(__file__).parent.parent / "forge" / "fixtures" / "plant_waterer" / "scene.json"
     scene = Scene.model_validate(json.loads(fx.read_text(encoding="utf-8")))
     hints = {q.id: q.cad for q in scene.parts if q.cad}
-    assert hints["esp32"].catalog_key == "esp32_devkitc_v4"
-    assert hints["pump"].catalog_key == "pump_mini_dc"
+    assert hints["esp32"] == "catalog:esp32_devkitc_v4"
+    assert hints["pump"] == "catalog:pump_mini_dc"
+
+
+def test_scene_part_legacy_dict_cad_hint():
+    base = {"id": "led", "label": "LED", "size_mm": [5, 8, 5], "position_mm": [0, 0, 0]}
+    def cad(v):
+        return ScenePart.model_validate({**base, "cad": v}).cad
+    assert cad({"kicad": "LED_THT/LED_D5.0mm"}) == "kicad:LED_THT/LED_D5.0mm"
+    assert cad({"mpn": "BH1750", "kicad": "A/B", "catalog_key": "k"}) == "catalog:k"
+    assert cad({"mpn": "BH1750", "kicad": "A/B"}) == "kicad:A/B"
+    assert cad({"mpn": "BH1750"}) == "mpn:BH1750"
+    assert cad({}) is None and cad(None) is None
+    assert cad("BH1750") == "BH1750"
+
+
+def test_scene_schema_has_flat_cad_field():
+    schema = Scene.model_json_schema()
+    assert "CadHint" not in json.dumps(schema)
+    cad = schema["$defs"]["ScenePart"]["properties"]["cad"]
+    assert {t["type"] for t in cad["anyOf"]} == {"string", "null"} and len(cad["anyOf"]) == 2

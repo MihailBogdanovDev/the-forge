@@ -18,6 +18,20 @@ def norm(s: str | None) -> str:
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
+def parse_cad_ref(s: str | None) -> tuple[str | None, str | None, str | None]:
+    """Split a part's `cad` string into (catalog_key, kicad, mpn). An unprefixed string is an mpn."""
+    s = (s or "").strip()
+    if not s:
+        return None, None, None
+    m = re.match(r"^(catalog|kicad|mpn)\s*:\s*(.*)$", s, re.IGNORECASE)
+    if not m:
+        return None, None, s
+    kind, val = m.group(1).lower(), m.group(2).strip()
+    if not val and kind != "kicad":  # an empty kicad hint stays explicit: it still suppresses the implicit guess
+        return None, None, None
+    return (val, None, None) if kind == "catalog" else (None, val, None) if kind == "kicad" else (None, None, val)
+
+
 class Candidate(BaseModel):
     tier: Literal["user", "vendor", "kicad", "library"]
     key: str
@@ -46,7 +60,8 @@ IMPLICIT_VENDOR: dict[str, str] = {"lipo_pouch": "adafruit_lipo_500mah"}
 
 
 def _user(part: ScenePart, user_dir: Path) -> list[Candidate]:
-    wanted = {n for n in (norm(part.cad.mpn if part.cad else None), norm(part.cad.catalog_key if part.cad else None)) if n}
+    cat, _, mpn = parse_cad_ref(part.cad)
+    wanted = {n for n in (norm(mpn), norm(cat)) if n}
     if not wanted or not user_dir.is_dir():
         return []
     out = []
@@ -58,12 +73,12 @@ def _user(part: ScenePart, user_dir: Path) -> list[Candidate]:
 
 def _vendor(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
     vendors = [e for e in entries if e.tier == "vendor" and e.source_url]
-    hint = part.cad
+    cat, _, mpn = parse_cad_ref(part.cad)
     found: CatalogEntry | None = None
-    if hint and hint.catalog_key:
-        found = next((e for e in vendors if e.key == hint.catalog_key), None)
-    if not found and hint and norm(hint.mpn):
-        m = norm(hint.mpn)
+    if cat:
+        found = next((e for e in vendors if e.key == cat), None)
+    if not found and norm(mpn):
+        m = norm(mpn)
         found = next((e for e in vendors if m in {norm(x) for x in e.mpns} or m in {norm(a) for a in e.aliases}), None)
     if not found and norm(part.label):
         lab = norm(part.label)
@@ -74,7 +89,7 @@ def _vendor(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
 
 
 def _kicad(part: ScenePart, hint: str | None = None, implicit: bool = False) -> list[Candidate]:
-    hint = hint or (part.cad.kicad if part.cad else None)
+    hint = hint or parse_cad_ref(part.cad)[1]
     if not hint:
         return []
     m = re.match(r"^\s*([^/:]+)[/:](.+?)\s*$", hint)
@@ -97,7 +112,7 @@ def _kicad(part: ScenePart, hint: str | None = None, implicit: bool = False) -> 
 
 
 def _kicad_implicit(part: ScenePart) -> list[Candidate]:
-    if part.cad and part.cad.kicad is not None:  # any explicit hint (even unresolvable) suppresses the guess
+    if parse_cad_ref(part.cad)[1] is not None:  # any explicit hint (even unresolvable) suppresses the guess
         return []
     d = IMPLICIT_KICAD.get(part.model)
     return _kicad(part, f"{d[0]}/{d[1]}", implicit=True) if d else []
@@ -112,8 +127,9 @@ def _vendor_implicit(part: ScenePart, entries: list[CatalogEntry]) -> list[Candi
 def _library(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
     libs = [e for e in entries if e.tier == "library"]
     found, implicit = None, False
-    if part.cad and part.cad.catalog_key:
-        found = next((e for e in libs if e.key == part.cad.catalog_key), None)
+    cat = parse_cad_ref(part.cad)[0]
+    if cat:
+        found = next((e for e in libs if e.key == cat), None)
     if not found:
         found = next((e for e in libs if part.model in e.models), None)
         implicit = found is not None
