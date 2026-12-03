@@ -5,6 +5,7 @@ import math
 
 from .. import logbus
 from ..models import Cutout, EnclosureSpec, Scene, ScenePart
+from ..prompts import scene_system
 from ._common import build_prompt
 
 EPS = 0.01          # mm; touching boxes are not overlapping
@@ -241,6 +242,7 @@ def validate_scene(scene: Scene) -> Scene:
 
 
 async def run(state, ctx) -> dict:
-    system, prompt = build_prompt("scene", state, ctx.inventory)
+    _, prompt = build_prompt("scene", state, ctx.inventory)
+    system = scene_system("")  # Task 3 passes catalog_prompt_keys()
     scene = await ctx.llm.structured(stage="scene", system=system, prompt=prompt, schema=Scene, effort="medium")
     return {"scene": validate_scene(scene)}

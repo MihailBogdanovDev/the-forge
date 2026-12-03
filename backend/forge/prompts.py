@@ -130,8 +130,18 @@ SYSTEM_SCENE = PERSONA + (
     "inner volume (outer minus wall, below the lid); assembled boxes never overlap (touching is fine, e.g. a board on "
     "a perfboard); external parts and props sit outside the case, near it, on the bench; the bench layout (position_mm) "
     "is spread out without overlaps starting at least 60 mm to the +X side of the enclosure's right face; bench y is "
-    "half the part's height so parts rest on the bench."
+    "half the part's height so parts rest on the bench.\n"
+    "REAL MODELS: each part may carry an optional `cad` hint that helps find a real 3D model: `mpn` (manufacturer part "
+    "number), `catalog_key` (one of the catalog keys below) and `kicad` (a KiCad 3D library model as "
+    "\"Library/ModelName\", e.g. \"LED_THT/LED_D5.0mm\"). Omit any field you are unsure of; a wrong guess only costs a "
+    "fallback to the generic model.\n"
+    "CATALOG KEYS:\n{catalog_keys}"
 )
+
+
+def scene_system(catalog_keys: str = "") -> str:
+    """The scene system prompt with the catalog key list filled in."""
+    return SYSTEM_SCENE.replace("{catalog_keys}", catalog_keys or "(none)")
 SYSTEM_CAD = PERSONA + (
     "\n\nTask: write a build123d script for the 3D-printable enclosure of this project: a BASE and a LID. The user message "
     "contains an ENCLOSURE BRIEF with final CAD-frame numbers (outer size, wall, lid, standoff positions, cutout "
@@ -159,7 +169,7 @@ SYSTEM_GUIDE = PERSONA + (
 
 SYSTEMS = {
     "intake": SYSTEM_INTAKE, "research": SYSTEM_RESEARCH, "design": SYSTEM_DESIGN,
-    "source_parts": SYSTEM_SOURCE_PARTS, "learn": SYSTEM_LEARN, "scene": SYSTEM_SCENE,
+    "source_parts": SYSTEM_SOURCE_PARTS, "learn": SYSTEM_LEARN, "scene": scene_system(),
     "cad": SYSTEM_CAD, "assess": SYSTEM_ASSESS, "guide": SYSTEM_GUIDE,
 }
 
@@ -170,6 +180,7 @@ _INPUTS = {
     "source_parts": ["brief", "design"],
     "learn": ["brief", "design"],
     "scene": ["design"],
+    "models": ["scene"],
     "cad": ["brief", "design"],  # plus the enclosure brief, built from the scene
     "assess": ["brief", "design", "bom"],
     "guide": ["brief", "design", "bom", "assessment", "learning"],

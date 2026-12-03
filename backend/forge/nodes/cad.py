@@ -6,6 +6,7 @@ from ..cad.template import derive_spec, template_script
 from ..llm import StageSkipped
 from ..models import Cad, CadDraft
 from ._common import build_prompt
+from .models import fitted_scene
 
 
 async def _run_script(script: str, out_dir, label: str):
@@ -33,6 +34,9 @@ async def run(state, ctx) -> dict:
     if not cad_available():
         raise StageSkipped("install the cad extra (uv sync --extra cad)")
     scene = state.get("scene")
+    if scene is not None:  # size parts by their real model's bounding box where one was resolved
+        scene = fitted_scene(scene, state.get("models"))
+        state = {**state, "scene": scene}
     system, prompt = build_prompt("cad", state, ctx.inventory)
     out_dir = ctx.store.cad_dir(ctx.project_id)
     draft = await ctx.llm.structured(stage="cad", system=system, prompt=prompt, schema=CadDraft, effort="medium")

@@ -7,6 +7,7 @@ export type StageName =
   | 'source_parts'
   | 'learn'
   | 'scene'
+  | 'models'
   | 'cad'
   | 'assess'
   | 'guide'
@@ -18,6 +19,7 @@ export const STAGES: StageName[] = [
   'source_parts',
   'learn',
   'scene',
+  'models',
   'cad',
   'assess',
   'guide',
@@ -30,6 +32,7 @@ export const STAGE_LABELS: Record<StageName, string> = {
   source_parts: 'parts',
   learn: 'learn',
   scene: 'scene',
+  models: '3D models',
   cad: 'enclosure',
   assess: 'assess',
   guide: 'guide',
@@ -230,6 +233,27 @@ export type PartModel = (typeof PART_MODELS)[number]
 
 export type Mount = 'enclosure' | 'lid' | 'external'
 
+export interface CadHint {
+  mpn?: string | null
+  catalog_key?: string | null
+  kicad?: string | null
+}
+
+export interface Asset {
+  tier: 'user' | 'vendor' | 'kicad' | 'library' | 'procedural'
+  key: string
+  glb_url?: string | null
+  source_url?: string | null
+  license?: string | null
+  attribution?: string | null
+  bbox_mm?: number[] | null
+  note?: string
+}
+
+export interface SceneAssets {
+  parts: Record<string, Asset>
+}
+
 export interface ScenePart {
   id: string
   label: string
@@ -247,6 +271,7 @@ export interface ScenePart {
   mount?: Mount
   explode_order?: number
   is_context?: boolean
+  cad?: CadHint | null
 }
 
 export interface Standoff {
@@ -357,6 +382,7 @@ export interface Project {
   bom?: Bom | null
   learning?: Learning | null
   scene?: Scene | null
+  models?: SceneAssets | null
   cad?: Cad | null
   assessment?: Assessment | null
   guide?: Guide | null

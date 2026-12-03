@@ -1,4 +1,4 @@
-"""LangGraph pipeline: intake -> research -> design -> {source_parts, learn, scene -> cad} -> assess -> guide."""
+"""LangGraph pipeline: intake -> research -> design -> {source_parts, learn, scene -> models -> cad} -> assess -> guide."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -10,9 +10,9 @@ from langchain_core.runnables import RunnableConfig
 from . import logbus
 from .llm import StageSkipped
 from .models import (
-    Assessment, Bom, Brief, Cad, Design, Guide, Learning, PriorArt, Scene, StageStatus,
+    Assessment, Bom, Brief, Cad, Design, Guide, Learning, PriorArt, Scene, SceneAssets, StageStatus,
 )
-from .nodes import NodeCtx, assess, cad, design, guide, intake, learn, research, scene, source_parts
+from .nodes import NodeCtx, assess, cad, design, guide, intake, learn, models, research, scene, source_parts
 
 
 def merge_dicts(a: dict | None, b: dict | None) -> dict:
@@ -27,6 +27,7 @@ class ForgeState(TypedDict, total=False):
     bom: Bom
     learning: Learning
     scene: Scene
+    models: SceneAssets
     cad: Cad
     assessment: Assessment
     guide: Guide
@@ -36,7 +37,7 @@ class ForgeState(TypedDict, total=False):
 # stage -> state keys that must exist for it to run
 REQUIRES: dict[str, list[str]] = {
     "intake": [], "research": ["brief"], "design": ["brief"], "source_parts": ["design"],
-    "learn": ["design"], "scene": ["design"], "cad": ["scene"], "assess": ["design"], "guide": ["design"],
+    "learn": ["design"], "scene": ["design"], "models": ["scene"], "cad": ["scene"], "assess": ["design"], "guide": ["design"],
 }
 
 
@@ -96,7 +97,7 @@ def stage_node(name: str, fn: Callable[[dict, NodeCtx], Awaitable[dict]], requir
 
 _NODES = {
     "intake": intake, "research": research, "design": design, "source_parts": source_parts,
-    "learn": learn, "scene": scene, "cad": cad, "assess": assess, "guide": guide,
+    "learn": learn, "scene": scene, "models": models, "cad": cad, "assess": assess, "guide": guide,
 }
 FAN_OUT = ["source_parts", "learn", "scene"]
 JOIN = ["source_parts", "learn", "cad"]
@@ -111,7 +112,8 @@ def build_graph():
     g.add_edge("research", "design")
     for n in FAN_OUT:
         g.add_edge("design", n)
-    g.add_edge("scene", "cad")  # CAD needs the scene's enclosure spec
+    g.add_edge("scene", "models")  # resolve real CAD models for the parts
+    g.add_edge("models", "cad")  # CAD needs the scene's enclosure spec and the fitted part sizes
     g.add_edge(JOIN, "assess")  # join: waits for source_parts, learn and cad
     g.add_edge("assess", "guide")
     g.add_edge("guide", END)

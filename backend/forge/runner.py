@@ -16,11 +16,11 @@ log = logging.getLogger("forge.runner")
 
 STOPPED_MESSAGE = "stopped"
 
-OUTPUT_KEYS = ["brief", "prior_art", "design", "bom", "learning", "scene", "cad", "assessment", "guide"]
+OUTPUT_KEYS = ["brief", "prior_art", "design", "bom", "learning", "scene", "models", "cad", "assessment", "guide"]
 # stage -> Project field it produces
 STAGE_OUTPUT = {
     "intake": "brief", "research": "prior_art", "design": "design", "source_parts": "bom",
-    "learn": "learning", "scene": "scene", "cad": "cad", "assess": "assessment", "guide": "guide",
+    "learn": "learning", "scene": "scene", "models": "models", "cad": "cad", "assess": "assessment", "guide": "guide",
 }
 
 

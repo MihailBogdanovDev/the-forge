@@ -8,10 +8,10 @@ from typing import Literal, get_args
 from pydantic import BaseModel, Field
 
 StageName = Literal[
-    "intake", "research", "design", "source_parts", "learn", "scene", "cad", "assess", "guide"
+    "intake", "research", "design", "source_parts", "learn", "scene", "models", "cad", "assess", "guide"
 ]
 STAGES: list[StageName] = [
-    "intake", "research", "design", "source_parts", "learn", "scene", "cad", "assess", "guide",
+    "intake", "research", "design", "source_parts", "learn", "scene", "models", "cad", "assess", "guide",
 ]
 
 
@@ -192,6 +192,13 @@ PartModel = Literal[
 PART_MODEL_KEYS: tuple[str, ...] = get_args(PartModel)
 
 
+class CadHint(BaseModel):
+    """Optional hints that help the models stage find a real CAD model for a part."""
+    mpn: str | None = None
+    catalog_key: str | None = None
+    kicad: str | None = None          # "Library/ModelName", e.g. "LED_THT/LED_D5.0mm"
+
+
 class ScenePart(BaseModel):
     id: str
     label: str
@@ -208,6 +215,7 @@ class ScenePart(BaseModel):
     mount: Literal["enclosure", "lid", "external"] = "enclosure"
     explode_order: int = 0            # 0 comes out first after the lid; equal numbers move together
     is_context: bool = False          # scenery that is not bought (plant pot, water tank): not in the BOM
+    cad: CadHint | None = None        # optional hint for the models stage
 
 
 class SceneWire(BaseModel):
@@ -245,6 +253,22 @@ class Scene(BaseModel):
     parts: list[ScenePart] = Field(default_factory=list)
     wires: list[SceneWire] = Field(default_factory=list)
     enclosure: EnclosureSpec | None = None
+
+
+# ---- 3D models ---------------------------------------------------------------
+class Asset(BaseModel):
+    tier: Literal["user", "vendor", "kicad", "library", "procedural"]
+    key: str
+    glb_url: str | None = None
+    source_url: str | None = None
+    license: str | None = None
+    attribution: str | None = None
+    bbox_mm: list[float] | None = None
+    note: str = ""
+
+
+class SceneAssets(BaseModel):
+    parts: dict[str, Asset] = Field(default_factory=dict)
 
 
 # ---- CAD -------------------------------------------------------------------
@@ -342,6 +366,7 @@ class Project(BaseModel):
     bom: Bom | None = None
     learning: Learning | None = None
     scene: Scene | None = None
+    models: SceneAssets | None = None
     cad: Cad | None = None
     assessment: Assessment | None = None
     guide: Guide | None = None
