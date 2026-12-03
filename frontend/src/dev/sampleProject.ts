@@ -113,15 +113,43 @@ export const sampleProject: Project = {
       },
     ],
   },
+  // Scene v2: an assembled plant-waterer. Enclosure 140 x 70 x 95 mm (W x H x D); no CAD GLB, so the viewer draws the placeholder case.
   scene: {
+    enclosure: {
+      center_mm: [0, 0, 0],
+      outer_mm: [140, 70, 95],
+      wall_mm: 2.4,
+      lid_height_mm: 8,
+      standoffs: [
+        { position_mm: [-49, -22], height_mm: 5, hole_d_mm: 2.5 },
+        { position_mm: [-7, -22], height_mm: 5, hole_d_mm: 2.5 },
+        { position_mm: [-49, -2], height_mm: 5, hole_d_mm: 2.5 },
+        { position_mm: [-7, -2], height_mm: 5, hole_d_mm: 2.5 },
+        { position_mm: [35, -28], height_mm: 4, hole_d_mm: 2.5 },
+        { position_mm: [59, -28], height_mm: 4, hole_d_mm: 2.5 },
+        { position_mm: [35, -12], height_mm: 4, hole_d_mm: 2.5 },
+        { position_mm: [59, -12], height_mm: 4, hole_d_mm: 2.5 },
+      ],
+      cutouts: [
+        { name: 'USB (ESP32)', face: '-x', center_mm: [-12, -21], size_mm: [9, 5], shape: 'rect' },
+        { name: 'USB-C power', face: '+x', center_mm: [-20, -23], size_mm: [10, 5], shape: 'rect' },
+        { name: 'sensor cable', face: '-x', center_mm: [20, -20], size_mm: [6, 6], shape: 'circle' },
+        { name: 'pump cable', face: '+z', center_mm: [20, -20], size_mm: [6, 6], shape: 'circle' },
+      ],
+    },
     parts: [
-      { id: 'esp32', label: 'ESP32', shape: 'board', size_mm: [52, 6, 28], position_mm: [-30, 3, 5], rotation_deg: [0, 0, 0], color_hint: 'cyan', pins: [{ name: 'VIN', offset_mm: [-26, 3, -10] }, { name: 'GND', offset_mm: [-26, 3, -5] }, { name: 'GPIO25', offset_mm: [26, 3, -6] }, { name: 'GPIO34', offset_mm: [0, 3, 14] }, { name: 'GPIO35', offset_mm: [6, 3, 14] }, { name: 'GPIO27', offset_mm: [12, 3, 14] }] },
-      { id: 'psu', label: 'PSU 5V', shape: 'board', size_mm: [32, 8, 24], position_mm: [-78, 4, -30], rotation_deg: [0, 0, 0], color_hint: 'red', pins: [{ name: '5V', offset_mm: [14, 4, -6] }, { name: 'GND', offset_mm: [14, 4, 6] }] },
-      { id: 'pump', label: 'PUMP', shape: 'cylinder', size_mm: [24, 30, 24], position_mm: [60, 15, -45], rotation_deg: [0, 0, 0], color_hint: 'amber', pins: [{ name: '+', offset_mm: [-8, 14, 0] }, { name: '-', offset_mm: [8, 14, 0] }] },
-      { id: 'mosfet', label: 'MOSFET', shape: 'box', size_mm: [20, 10, 16], position_mm: [40, 5, 10], rotation_deg: [0, 0, 0], color_hint: 'violet', pins: [{ name: 'DRAIN', offset_mm: [8, 5, 0] }, { name: 'GATE', offset_mm: [-8, 5, 0] }] },
-      { id: 'soil_1', label: 'SOIL A', shape: 'board', size_mm: [23, 3, 70], position_mm: [-20, 1.5, 55], rotation_deg: [0, 0, 0], color_hint: 'green', pins: [{ name: 'AOUT', offset_mm: [0, 1.5, -34] }] },
-      { id: 'soil_2', label: 'SOIL B', shape: 'board', size_mm: [23, 3, 70], position_mm: [10, 1.5, 55], rotation_deg: [0, 0, 0], color_hint: 'green', pins: [{ name: 'AOUT', offset_mm: [0, 1.5, -34] }] },
-      { id: 'level', label: 'LEVEL', shape: 'box', size_mm: [28, 8, 14], position_mm: [75, 4, 40], rotation_deg: [0, 20, 0], color_hint: 'cyan', pins: [{ name: 'OUT', offset_mm: [-12, 4, 0] }] },
+      // inside the case (mount: enclosure)
+      { id: 'esp32', label: 'ESP32', model: 'esp32_devkit', shape: 'board', size_mm: [52, 10, 28], position_mm: [185, 5, -45], rotation_deg: [0, 0, 0], assembled_position_mm: [-28, 12.4, -12], assembled_rotation_deg: [0, 0, 0], mount: 'enclosure', explode_order: 3, color_hint: 'cyan', pins: [{ name: 'VIN', offset_mm: [-20.15, 5, -12.3] }, { name: 'GND', offset_mm: [-17.6, 5, -12.3] }, { name: 'GPIO25', offset_mm: [-7.45, 5, 12.3] }, { name: 'GPIO34', offset_mm: [0.17, 5, 12.3] }, { name: 'GPIO35', offset_mm: [2.7, 5, 12.3] }, { name: 'GPIO27', offset_mm: [5.25, 5, 12.3] }] },
+      { id: 'mosfet', label: 'MOSFET', model: 'mosfet_to220', shape: 'box', size_mm: [10, 18, 4.6], position_mm: [225, 9, -30], rotation_deg: [0, 0, 0], assembled_position_mm: [15, 11.4, -30], assembled_rotation_deg: [0, 0, 0], mount: 'enclosure', explode_order: 2, color_hint: 'violet', pins: [{ name: 'GATE', offset_mm: [-3.4, -8, 0.3] }, { name: 'DRAIN', offset_mm: [0, -8, 0.3] }] },
+      { id: 'psu', label: 'PSU 5V', model: 'usb_c_psu', shape: 'board', size_mm: [32, 8, 24], position_mm: [185, 4, -10], rotation_deg: [0, 0, 0], assembled_position_mm: [47, 10.4, -20], assembled_rotation_deg: [0, 180, 0], mount: 'enclosure', explode_order: 1, color_hint: 'red', pins: [{ name: '5V', offset_mm: [13, -2.2, -4.8] }, { name: 'GND', offset_mm: [13, -2.2, 4.8] }] },
+      // outside the case, in their props (mount: external)
+      { id: 'pump', label: 'PUMP', model: 'pump_submersible', shape: 'cylinder', size_mm: [24, 20, 33], position_mm: [225, 10, 20], rotation_deg: [0, 0, 0], assembled_position_mm: [10, 12, 105], assembled_rotation_deg: [0, 0, 0], mount: 'external', explode_order: 0, color_hint: 'amber', pins: [{ name: '+', offset_mm: [-2.4, -2, -16.5] }, { name: '-', offset_mm: [2.4, -2, -16.5] }] },
+      { id: 'soil_1', label: 'SOIL A', model: 'soil_sensor_capacitive', shape: 'board', size_mm: [23, 8, 98], position_mm: [250, 4, 10], rotation_deg: [0, 0, 0], assembled_position_mm: [-115, 63, 20], assembled_rotation_deg: [-90, 0, 0], mount: 'external', explode_order: 0, color_hint: 'green', pins: [{ name: 'AOUT', offset_mm: [0, 4, 44] }] },
+      { id: 'level', label: 'LEVEL', model: 'sensor_module', shape: 'box', size_mm: [28, 8, 14], position_mm: [225, 4, 55], rotation_deg: [0, 0, 0], assembled_position_mm: [54, 40, 105], assembled_rotation_deg: [0, 0, 90], mount: 'external', explode_order: 0, color_hint: 'cyan', pins: [{ name: 'OUT', offset_mm: [-12, 3, 0] }] },
+      { id: 'tubing', label: 'TUBING', model: 'tubing', shape: 'cylinder', size_mm: [140, 36, 12], position_mm: [215, 18, 85], rotation_deg: [0, 0, 0], assembled_position_mm: [-57.5, 45, 62.5], assembled_rotation_deg: [0, -36, 0], mount: 'external', explode_order: 0, color_hint: 'cyan', pins: [] },
+      // scenery, not bought (is_context)
+      { id: 'pot', label: 'PLANT POT', model: 'plant_pot', shape: 'cylinder', size_mm: [70, 62, 70], position_mm: [-115, 31, 20], rotation_deg: [0, 0, 0], assembled_position_mm: [-115, 31, 20], assembled_rotation_deg: [0, 0, 0], mount: 'external', is_context: true, explode_order: 0, color_hint: 'amber', pins: [] },
+      { id: 'tank', label: 'WATER TANK', model: 'water_tank', shape: 'box', size_mm: [100, 70, 60], position_mm: [0, 35, 105], rotation_deg: [0, 0, 0], assembled_position_mm: [0, 35, 105], assembled_rotation_deg: [0, 0, 0], mount: 'external', is_context: true, explode_order: 0, color_hint: 'cyan', pins: [] },
     ],
     wires: [
       { from_part: 'psu', from_pin: '5V', to_part: 'esp32', to_pin: 'VIN', signal: 'power' },
@@ -130,16 +158,17 @@ export const sampleProject: Project = {
       { from_part: 'pump', from_pin: '-', to_part: 'mosfet', to_pin: 'DRAIN', signal: 'power' },
       { from_part: 'esp32', from_pin: 'GPIO25', to_part: 'mosfet', to_pin: 'GATE', signal: 'pwm' },
       { from_part: 'soil_1', from_pin: 'AOUT', to_part: 'esp32', to_pin: 'GPIO34', signal: 'analog' },
-      { from_part: 'soil_2', from_pin: 'AOUT', to_part: 'esp32', to_pin: 'GPIO35', signal: 'analog' },
       { from_part: 'level', from_pin: 'OUT', to_part: 'esp32', to_pin: 'GPIO27', signal: 'data' },
     ],
   },
   cad: {
     part_name: 'Enclosure',
-    description: 'Box with lid lip, USB slot and two cable holes.',
+    description: 'Box with lid lip, USB slots and two cable holes. (Sample: no GLB, so the viewer draws a placeholder case from the spec.)',
     script: '',
     stl_url: null,
     glb_url: null,
+    lid_stl_url: null,
+    lid_glb_url: null,
     error: null,
     print_settings: { material: 'PETG', layer_height_mm: 0.2, infill_pct: 20, supports: false },
   },
@@ -161,9 +190,10 @@ export const sampleProject: Project = {
   },
   guide: {
     steps: [
-      { n: 1, title: 'Test the ESP32 on its own', summary: 'Flash a blink sketch before wiring anything.', details: ['Install the ESP32 board package', 'Flash Blink', 'Open the serial monitor at 115200'], parts_used: ['esp32'], tools_used: ['USB cable'], warnings: [], checkpoint: 'LED blinks and serial prints.', minutes: 20 },
-      { n: 2, title: 'Wire the pump switch', summary: 'MOSFET low-side switch with flyback diode.', details: ['Gate to GPIO25 through 220 ohm', '10 k pull-down gate to GND', 'Diode across the pump, stripe to +'], parts_used: ['mosfet', 'pump', 'esp32'], tools_used: ['Soldering iron'], warnings: ['The diode orientation matters; reversed it shorts the supply.', 'Never run the pump dry.'], checkpoint: 'Pump runs for 2 s when GPIO25 goes high.', minutes: 40 },
-      { n: 3, title: 'Add the soil sensors', summary: 'Read both sensors and calibrate dry/wet.', details: ['AOUT to GPIO34 / GPIO35', 'Record dry (air) and wet (water) values'], parts_used: ['soil_1', 'soil_2'], tools_used: ['Multimeter'], warnings: [], checkpoint: 'Values change when you dip a sensor in water.', minutes: 30 },
+      { n: 1, title: 'Test the ESP32 on its own', summary: 'Flash a blink sketch before wiring anything.', details: ['Install the ESP32 board package', 'Flash Blink', 'Open the serial monitor at 115200'], parts_used: ['esp32'], assembly_parts: ['esp32'], tools_used: ['USB cable'], warnings: [], checkpoint: 'LED blinks and serial prints.', minutes: 20 },
+      { n: 2, title: 'Wire the pump switch', summary: 'MOSFET low-side switch with flyback diode.', details: ['Gate to GPIO25 through 220 ohm', '10 k pull-down gate to GND', 'Diode across the pump, stripe to +'], parts_used: ['mosfet', 'pump', 'esp32'], assembly_parts: ['mosfet', 'pump'], tools_used: ['Soldering iron'], warnings: ['The diode orientation matters; reversed it shorts the supply.', 'Never run the pump dry.'], checkpoint: 'Pump runs for 2 s when GPIO25 goes high.', minutes: 40 },
+      { n: 3, title: 'Add the soil sensors', summary: 'Read both sensors and calibrate dry/wet.', details: ['AOUT to GPIO34 / GPIO35', 'Record dry (air) and wet (water) values'], parts_used: ['soil_1', 'soil_2'], assembly_parts: ['soil_1', 'level', 'tubing'], tools_used: ['Multimeter'], warnings: [], checkpoint: 'Values change when you dip a sensor in water.', minutes: 30 },
+      { n: 4, title: 'Power it up and close the case', summary: 'Fit the USB-C supply, check the 5 V rail, then snap the lid on.', details: ['Screw the supply board onto its standoffs', 'Measure 5.0 V at the ESP32 VIN pin', 'Route the cables through the cutouts and close the lid'], parts_used: ['psu'], assembly_parts: ['psu'], tools_used: ['Multimeter'], warnings: ['Keep the supply board above the waterline.'], checkpoint: 'Everything runs from the single USB-C cable with the lid closed.', minutes: 25 },
     ],
   },
 }

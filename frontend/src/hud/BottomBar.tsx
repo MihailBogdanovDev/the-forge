@@ -4,6 +4,8 @@ import { Panel } from './Panel'
 
 export function BottomBar() {
   const explode = useForge((s) => s.explode)
+  const stepView = useForge((s) => s.stepView)
+  const setStepView = useForge((s) => s.setStepView)
   const setExplode = useForge((s) => s.setExplode)
   const showEnclosure = useForge((s) => s.showEnclosure)
   const setShowEnclosure = useForge((s) => s.setShowEnclosure)
@@ -33,6 +35,11 @@ export function BottomBar() {
         />
       </div>
       <span className="lbl">EXPLODED ▶</span>
+      {stepView != null && (
+        <button className="btn small active" onClick={() => setStepView(null)} title="Leave step view">
+          STEP {stepView} ✕
+        </button>
+      )}
       <label className="toggle">
         <input type="checkbox" checked={showEnclosure} onChange={(e) => setShowEnclosure(e.target.checked)} />
         <span className="sw" />

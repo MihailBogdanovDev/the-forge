@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
-import type { RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { BufferGeometry, CatmullRomCurve3, Color, TubeGeometry, Vector3 } from 'three'
 import type { Mesh } from 'three'
-import type { SceneWire, ScenePart, Signal, Vec3 } from '../types'
+import type { SceneWire, ScenePart, Signal } from '../types'
 import { useForge } from '../store'
-import { pinWorldPosition } from './explode'
+import { anim } from './anim'
+import { pinAt } from './assembly'
 import { REAL_WIRE_COLORS } from './materials'
 
 export const SIGNAL_COLORS: Record<Signal, string> = {
@@ -27,15 +27,13 @@ interface Props {
   wire: SceneWire
   index: number
   parts: Map<string, ScenePart>
-  center: Vec3
-  factor: RefObject<number>
 }
 
-export function Wire({ wire, index, parts, center, factor }: Props) {
+export function Wire({ wire, index, parts }: Props) {
   const tube = useRef<Mesh>(null)
   const packet = useRef<Mesh>(null)
   const curve = useRef<CatmullRomCurve3 | null>(null)
-  const last = useRef(Number.NaN)
+  const last = useRef<number[] | null>(null)
   const a = parts.get(wire.from_part)
   const b = parts.get(wire.to_part)
   const real = useForge((s) => s.renderMode === 'real')
@@ -46,17 +44,23 @@ export function Wire({ wire, index, parts, center, factor }: Props) {
   const isGround = wire.signal === 'ground'
 
   useEffect(() => {
-    last.current = Number.NaN // force rebuild when parts change
+    last.current = null // force rebuild when parts change
   }, [a, b, real])
   useEffect(() => () => tube.current?.geometry.dispose(), [])
 
   useFrame(({ clock }) => {
     if (!a || !b || !tube.current) return
-    const f = factor.current ?? 0
-    if (Number.isNaN(last.current) || Math.abs(f - last.current) > 1e-4) {
-      last.current = f
-      const p0 = new Vector3(...pinWorldPosition(a, wire.from_pin, center, f))
-      const p1 = new Vector3(...pinWorldPosition(b, wire.to_pin, center, f))
+    const pa = anim.pose(a.id)
+    const pb = anim.pose(b.id)
+    if (!pa || !pb) return
+    const q0 = pinAt(a, wire.from_pin, pa)
+    const q1 = pinAt(b, wire.to_pin, pb)
+    const prev = last.current
+    const moved = !prev || Math.abs(q0[0] - prev[0]) + Math.abs(q0[1] - prev[1]) + Math.abs(q0[2] - prev[2]) + Math.abs(q1[0] - prev[3]) + Math.abs(q1[1] - prev[4]) + Math.abs(q1[2] - prev[5]) > 1e-5
+    if (moved) {
+      last.current = [...q0, ...q1]
+      const p0 = new Vector3(...q0)
+      const p1 = new Vector3(...q1)
       const dist = p0.distanceTo(p1)
       // arc above the straight line; stagger heights so parallel wires do not overlap
       const lift = 0.05 + dist * 0.28 + (index % 4) * 0.025

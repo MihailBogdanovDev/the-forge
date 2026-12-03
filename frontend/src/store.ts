@@ -22,6 +22,8 @@ interface ForgeState {
   selectedPartId: string | null
   hoveredPartId: string | null
   explode: number
+  /** guide step number being shown in the 3D view (parts animate to that step's state), or null */
+  stepView: number | null
   showEnclosure: boolean
   autoRotate: boolean
   tab: TabName
@@ -47,6 +49,7 @@ interface ForgeState {
   selectPart: (id: string | null) => void
   hoverPart: (id: string | null) => void
   setExplode: (v: number) => void
+  setStepView: (n: number | null) => void
   setShowEnclosure: (v: boolean) => void
   setAutoRotate: (v: boolean) => void
   setTab: (t: TabName) => void
@@ -118,6 +121,7 @@ export const useForge = create<ForgeState>((set, get) => {
     selectedPartId: null,
     hoveredPartId: null,
     explode: 0,
+    stepView: null,
     showEnclosure: true,
     autoRotate: true,
     tab: 'parts',
@@ -145,7 +149,7 @@ export const useForge = create<ForgeState>((set, get) => {
     openProject: async (id) => {
       try {
         const p = await api.getProject(id)
-        set({ project: p, selectedPartId: null, hoveredPartId: null, explode: 0, error: null, log: [], logSeenSeq: 0 })
+        set({ project: p, selectedPartId: null, hoveredPartId: null, explode: 0, stepView: null, error: null, log: [], logSeenSeq: 0 })
         unsub?.()
         unsub = null
         loadLog(id)
@@ -159,7 +163,7 @@ export const useForge = create<ForgeState>((set, get) => {
       if (!text) return
       try {
         const p = await api.createProject(text)
-        set({ project: p, selectedPartId: null, hoveredPartId: null, explode: 0, error: null, tab: 'parts', log: [], logSeenSeq: 0 })
+        set({ project: p, selectedPartId: null, hoveredPartId: null, explode: 0, stepView: null, error: null, tab: 'parts', log: [], logSeenSeq: 0 })
         watch(p.id)
         loadLog(p.id)
         get().refreshProjects()
@@ -210,7 +214,7 @@ export const useForge = create<ForgeState>((set, get) => {
     loadProject: (p, log = []) => {
       unsub?.()
       unsub = null
-      set({ project: p, selectedPartId: null, hoveredPartId: null, explode: 0, log: mergeLog([], log), logSeenSeq: 0 })
+      set({ project: p, selectedPartId: null, hoveredPartId: null, explode: 0, stepView: null, log: mergeLog([], log), logSeenSeq: 0 })
     },
     setRenderMode: (m) => {
       try {
@@ -228,7 +232,9 @@ export const useForge = create<ForgeState>((set, get) => {
     addLog: (e) => set((s) => ({ log: mergeLog(s.log, [e]) })),
     selectPart: (id) => set((s) => ({ selectedPartId: s.selectedPartId === id ? null : id })),
     hoverPart: (id) => set({ hoveredPartId: id }),
-    setExplode: (v) => set({ explode: Math.min(1, Math.max(0, v)) }),
+    // moving the slider leaves step view
+    setExplode: (v) => set({ explode: Math.min(1, Math.max(0, v)), stepView: null }),
+    setStepView: (n) => set({ stepView: n }),
     setShowEnclosure: (v) => set({ showEnclosure: v }),
     setAutoRotate: (v) => set({ autoRotate: v }),
     setTab: (t) => set({ tab: t }),

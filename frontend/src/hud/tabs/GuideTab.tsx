@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useForge } from '../../store'
 import { Empty } from '../Empty'
+import { isAssemblyScene } from '../../three/assembly'
 
 function useChecks(projectId: string | undefined) {
   const key = projectId ? `forge:guide:${projectId}` : null
@@ -36,6 +37,9 @@ export function GuideTab() {
   const select = useForge((s) => s.selectPart)
   const [checked, toggle] = useChecks(project?.id)
   const [open, setOpen] = useState<number | null>(null)
+  const stepView = useForge((s) => s.stepView)
+  const setStepView = useForge((s) => s.setStepView)
+  const canShow = isAssemblyScene(project?.scene)
 
   const steps = project?.guide?.steps ?? []
   if (steps.length === 0) return <Empty project={project} stage="guide" what="Build guide" />
@@ -71,7 +75,21 @@ export function GuideTab() {
                 </div>
                 <div className="sum">{s.summary}</div>
               </div>
-              <span className="min">{s.minutes ? `${s.minutes}m` : ''}</span>
+              <div className="step-right">
+                <span className="min">{s.minutes ? `${s.minutes}m` : ''}</span>
+                {canShow && (
+                  <button
+                    className={`btn small show-btn ${stepView === s.n ? 'active' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setStepView(stepView === s.n ? null : s.n)
+                    }}
+                    title="Animate the 3D view to the state after this step"
+                  >
+                    {stepView === s.n ? '■ SHOWING' : '▶ SHOW'}
+                  </button>
+                )}
+              </div>
             </div>
             {isOpen && (
               <div className="step-body">

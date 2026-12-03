@@ -11,6 +11,8 @@ import { PartMesh } from './PartMesh'
 import { Wire } from './Wire'
 import { Enclosure } from './Enclosure'
 import { assemblyCenter, benchLevel, fitDistance, sceneBounds } from './explode'
+import { anim } from './anim'
+import { assembledBounds, assemblyBounds, isAssemblyScene } from './assembly'
 import type { Sphere } from './explode'
 import { tickHoloMaterials } from './materials'
 
@@ -51,7 +53,7 @@ function SceneContents() {
   const showEnclosure = useForge((s) => s.showEnclosure)
   const autoRotate = useForge((s) => s.autoRotate)
   const explodeTarget = useForge((s) => s.explode)
-  const factor = useRef(0)
+  const stepView = useForge((s) => s.stepView)
   const [encBounds, setEncBounds] = useState<Sphere | null>(null)
 
   const camera = useThree((st) => st.camera)
@@ -76,10 +78,14 @@ function SceneContents() {
     }
   }, [gl, real])
 
+  // poses first (priority -1) so parts, wires and labels all read this frame's values
+  useFrame((_, dt) => {
+    const st = useForge.getState()
+    anim.update(st.project?.scene, st.explode, st.project?.guide?.steps ?? null, st.stepView, dt)
+  }, -1)
+
   useFrame(({ camera, clock }, dt) => {
     tickHoloMaterials(clock.elapsedTime)
-    // smoothly follow the explode slider so parts and wires move together
-    factor.current = MathUtils.damp(factor.current, useForge.getState().explode, 5, dt)
     // glide to the auto-fit framing until reached or the user grabs the camera
     const f = fit.current
     if (!controls || !f || !f.active) return
@@ -108,11 +114,12 @@ function SceneContents() {
   const partMap = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts])
   const center = useMemo(() => assemblyCenter(parts), [parts])
   const y = useMemo(() => benchLevel(parts), [parts])
-  const enclosureOn = showEnclosure && parts.length > 0 && !!project?.cad?.glb_url
-  const enc = enclosureOn ? encBounds : null
+  const assembly = useMemo(() => isAssemblyScene(project?.scene), [project?.scene])
+  const enclosureOn = showEnclosure && parts.length > 0 && (assembly || !!project?.cad?.glb_url)
+  const enc = enclosureOn && !assembly ? encBounds : null
   // largest footprints keep their label in the assembled view; the rest appear on hover or when exploded
   const labelMeta = useMemo(() => {
-    const ranked = [...parts].sort((a, b) => b.size_mm[0] * b.size_mm[2] - a.size_mm[0] * a.size_mm[2])
+    const ranked = parts.filter((p) => !p.is_context).sort((a, b) => b.size_mm[0] * b.size_mm[2] - a.size_mm[0] * a.size_mm[2])
     const major = new Set(ranked.slice(0, 5).map((p) => p.id))
     return new Map(parts.map((p, i) => [p.id, { major: major.has(p.id) || parts.length <= 6, slot: i % 3 }]))
   }, [parts])
@@ -120,11 +127,15 @@ function SceneContents() {
   // re-fit when the explode target, project, parts or enclosure change (not on every frame)
   useEffect(() => {
     if (!controls) return
-    const b = sceneBounds(parts, center, explodeTarget, enc ? [enc] : [])
+    // assembly scenes frame the assembled AND the exploded layout once, so dragging the slider never needs a re-fit
+    const wide = explodeTarget >= 0.25 || stepView != null
+    const b = assembly && project?.scene
+      ? (wide ? assemblyBounds(project.scene) : assembledBounds(project.scene))
+      : sceneBounds(parts, center, explodeTarget, enc ? [enc] : [])
     if (!b) return
     const dist = MathUtils.clamp(fitDistance(b.radius, (camera as PerspectiveCamera).fov, size.width / Math.max(size.height, 1)), controls.minDistance, controls.maxDistance)
     fit.current = { target: new Vector3(...b.center), dist, active: true }
-  }, [controls, camera, size.width, size.height, parts, center, explodeTarget, enc, project?.id])
+  }, [controls, camera, size.width, size.height, parts, center, assembly, assembly ? explodeTarget >= 0.25 || stepView != null : explodeTarget, enc, project?.id, project?.scene])
   const info = useMemo(
     () => new Map((project?.design?.components ?? []).map((c) => [c.id, { name: c.name, role: c.role }])),
     [project?.design],
@@ -136,12 +147,12 @@ function SceneContents() {
       {real ? <StudioLights y={y} /> : <ambientLight intensity={0.4} />}
       <HoloGrid y={y} />
       {parts.map((p) => (
-        <PartMesh key={`${project?.id}-${p.id}`} part={p} center={center} factor={factor} info={info.get(p.id)} major={labelMeta.get(p.id)?.major} slot={labelMeta.get(p.id)?.slot} />
+        <PartMesh key={`${project?.id}-${p.id}`} part={p} info={info.get(p.id)} major={labelMeta.get(p.id)?.major} slot={labelMeta.get(p.id)?.slot} />
       ))}
       {wires.map((w, i) => (
-        <Wire key={`${project?.id}-${i}`} wire={w} index={i} parts={partMap} center={center} factor={factor} />
+        <Wire key={`${project?.id}-${i}`} wire={w} index={i} parts={partMap} />
       ))}
-      {enclosureOn && <Enclosure url={project?.cad?.glb_url} parts={parts} onBounds={setEncBounds} />}
+      {enclosureOn && project?.scene && <Enclosure scene={project.scene} cad={project.cad} onBounds={setEncBounds} />}
       <OrbitControls
         makeDefault
         autoRotate={autoRotate}

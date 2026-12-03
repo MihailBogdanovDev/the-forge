@@ -76,7 +76,7 @@ export function LogDrawer() {
     <div className={`log-drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
       <div className="log-head">
         <span className="log-title">▤ MISSION LOG</span>
-        <div className="log-chips">
+        <div className="log-chips" onWheel={(e) => void (e.currentTarget.scrollLeft += e.deltaY)}>
           <button className={`chip-btn ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}>
             ALL
           </button>
