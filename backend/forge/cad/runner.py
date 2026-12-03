@@ -23,6 +23,8 @@ class CadRunResult:
     ok: bool
     stl_path: Path | None = None
     glb_path: Path | None = None
+    lid_stl_path: Path | None = None
+    lid_glb_path: Path | None = None
     error: str = ""
 
 
@@ -42,7 +44,7 @@ async def run_cad(script: str, out_dir: Path, timeout: float = 60.0) -> CadRunRe
     out_dir.mkdir(parents=True, exist_ok=True)
     script_path = out_dir / "enclosure_script.py"
     script_path.write_text(script, encoding="utf-8")
-    for name in ("enclosure.stl", "enclosure.glb"):  # never serve stale output
+    for name in ("enclosure.stl", "enclosure.glb", "lid.stl", "lid.glb"):  # never serve stale output
         (out_dir / name).unlink(missing_ok=True)
 
     env = dict(os.environ)
@@ -68,4 +70,9 @@ async def run_cad(script: str, out_dir: Path, timeout: float = 60.0) -> CadRunRe
     stl, glb = out_dir / "enclosure.stl", out_dir / "enclosure.glb"
     if not (stl.is_file() and glb.is_file()):
         return CadRunResult(False, error="CAD script ran but produced no STL/GLB files")
-    return CadRunResult(True, stl_path=stl, glb_path=glb)
+    lid_stl, lid_glb = out_dir / "lid.stl", out_dir / "lid.glb"
+    has_lid = lid_stl.is_file() and lid_glb.is_file()
+    return CadRunResult(
+        True, stl_path=stl, glb_path=glb,
+        lid_stl_path=lid_stl if has_lid else None, lid_glb_path=lid_glb if has_lid else None,
+    )

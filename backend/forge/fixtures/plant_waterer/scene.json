@@ -5,120 +5,148 @@
       "label": "Perfboard",
       "shape": "board",
       "size_mm": [
-        90,
-        2,
-        70
+        90.0,
+        2.0,
+        70.0
       ],
       "position_mm": [
-        -30,
-        1,
-        0
+        185.0,
+        1.0,
+        85.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "green",
-      "pins": []
+      "pins": [],
+      "model": "perfboard",
+      "assembled_position_mm": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 3,
+      "is_context": false
     },
     {
       "id": "esp32",
       "label": "ESP32 DevKit",
       "shape": "board",
       "size_mm": [
-        52,
-        8,
-        28
+        52.0,
+        8.0,
+        28.0
       ],
       "position_mm": [
-        -45,
-        6,
-        -12
+        270.0,
+        4.0,
+        70.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "cyan",
       "pins": [
         {
           "name": "VIN",
           "offset_mm": [
-            -22,
-            4,
-            12
+            -22.0,
+            4.0,
+            12.0
           ]
         },
         {
           "name": "GND",
           "offset_mm": [
-            -14,
-            4,
-            12
+            -14.0,
+            4.0,
+            12.0
           ]
         },
         {
           "name": "3V3",
           "offset_mm": [
-            -18,
-            4,
-            12
+            -18.0,
+            4.0,
+            12.0
           ]
         },
         {
           "name": "GPIO34",
           "offset_mm": [
-            -18,
-            4,
-            -12
+            -18.0,
+            4.0,
+            -12.0
           ]
         },
         {
           "name": "GPIO35",
           "offset_mm": [
-            -14,
-            4,
-            -12
+            -14.0,
+            4.0,
+            -12.0
           ]
         },
         {
           "name": "GPIO32",
           "offset_mm": [
-            -10,
-            4,
-            -12
+            -10.0,
+            4.0,
+            -12.0
           ]
         },
         {
           "name": "GPIO26",
           "offset_mm": [
-            -2,
-            4,
-            12
+            -2.0,
+            4.0,
+            12.0
           ]
         }
-      ]
+      ],
+      "model": "esp32_devkit",
+      "assembled_position_mm": [
+        10.0,
+        13.0,
+        -14.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 0,
+      "is_context": false
     },
     {
       "id": "mosfet",
       "label": "IRLZ44N",
       "shape": "box",
       "size_mm": [
-        10,
-        16,
+        10.0,
+        16.0,
         4.5
       ],
       "position_mm": [
-        0,
-        10,
-        10
+        250.0,
+        8.0,
+        105.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "violet",
       "pins": [
@@ -126,438 +154,714 @@
           "name": "G",
           "offset_mm": [
             -2.5,
-            -8,
-            0
+            -8.0,
+            0.0
           ]
         },
         {
           "name": "D",
           "offset_mm": [
-            0,
-            -8,
-            0
+            0.0,
+            -8.0,
+            0.0
           ]
         },
         {
           "name": "S",
           "offset_mm": [
             2.5,
-            -8,
-            0
+            -8.0,
+            0.0
           ]
         }
-      ]
+      ],
+      "model": "mosfet_to220",
+      "assembled_position_mm": [
+        -10.0,
+        17.0,
+        18.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 0,
+      "is_context": false
     },
     {
       "id": "r_gate",
       "label": "220 R",
       "shape": "box",
       "size_mm": [
-        8,
-        3,
-        3
+        8.0,
+        3.0,
+        3.0
       ],
       "position_mm": [
-        -12,
-        3.5,
-        20
+        275.0,
+        1.5,
+        105.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "amber",
       "pins": [
         {
           "name": "1",
           "offset_mm": [
-            -4,
-            0,
-            0
+            -4.0,
+            0.0,
+            0.0
           ]
         },
         {
           "name": "2",
           "offset_mm": [
-            4,
-            0,
-            0
+            4.0,
+            0.0,
+            0.0
           ]
         }
-      ]
+      ],
+      "model": "resistor",
+      "assembled_position_mm": [
+        -24.0,
+        10.5,
+        26.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 1,
+      "is_context": false
     },
     {
       "id": "r_pulldown",
       "label": "10k R",
       "shape": "box",
       "size_mm": [
-        8,
-        3,
-        3
+        8.0,
+        3.0,
+        3.0
       ],
       "position_mm": [
-        -12,
-        3.5,
-        26
+        290.0,
+        1.5,
+        105.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "amber",
       "pins": [
         {
           "name": "1",
           "offset_mm": [
-            -4,
-            0,
-            0
+            -4.0,
+            0.0,
+            0.0
           ]
         },
         {
           "name": "2",
           "offset_mm": [
-            4,
-            0,
-            0
+            4.0,
+            0.0,
+            0.0
           ]
         }
-      ]
+      ],
+      "model": "resistor",
+      "assembled_position_mm": [
+        -24.0,
+        10.5,
+        20.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 1,
+      "is_context": false
     },
     {
       "id": "flyback_diode",
       "label": "1N5819",
       "shape": "box",
       "size_mm": [
-        6,
-        3,
-        3
+        6.0,
+        3.0,
+        3.0
       ],
       "position_mm": [
-        8,
-        3.5,
-        24
+        305.0,
+        1.5,
+        105.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "amber",
       "pins": [
         {
           "name": "A",
           "offset_mm": [
-            -3,
-            0,
-            0
+            -3.0,
+            0.0,
+            0.0
           ]
         },
         {
           "name": "K",
           "offset_mm": [
-            3,
-            0,
-            0
+            3.0,
+            0.0,
+            0.0
           ]
         }
-      ]
+      ],
+      "model": "diode",
+      "assembled_position_mm": [
+        8.0,
+        10.5,
+        26.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 1,
+      "is_context": false
     },
     {
       "id": "usbc_breakout",
       "label": "USB-C breakout",
       "shape": "board",
       "size_mm": [
-        16,
-        3,
-        12
+        16.0,
+        3.0,
+        12.0
       ],
       "position_mm": [
-        -65,
-        3.5,
-        22
+        320.0,
+        1.5,
+        70.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "cyan",
       "pins": [
         {
           "name": "USB-C",
           "offset_mm": [
-            0,
-            0,
-            6
+            0.0,
+            0.0,
+            6.0
           ]
         },
         {
           "name": "VBUS",
           "offset_mm": [
-            -4,
-            2,
-            -4
+            -4.0,
+            2.0,
+            -4.0
           ]
         },
         {
           "name": "GND",
           "offset_mm": [
-            0,
-            2,
-            -4
+            0.0,
+            2.0,
+            -4.0
           ]
         }
-      ]
-    },
-    {
-      "id": "psu",
-      "label": "5V 2A USB-C PSU",
-      "shape": "box",
-      "size_mm": [
-        50,
-        30,
-        40
       ],
-      "position_mm": [
-        75,
-        15,
-        -45
+      "model": "generic_board",
+      "assembled_position_mm": [
+        -36.0,
+        10.5,
+        -14.0
       ],
-      "rotation_deg": [
-        0,
-        0,
-        0
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
       ],
-      "color_hint": "cyan",
-      "pins": [
-        {
-          "name": "USB-C",
-          "offset_mm": [
-            -25,
-            0,
-            0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pump",
-      "label": "5V pump",
-      "shape": "cylinder",
-      "size_mm": [
-        25,
-        40,
-        25
-      ],
-      "position_mm": [
-        70,
-        20,
-        10
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        0
-      ],
-      "color_hint": "red",
-      "pins": [
-        {
-          "name": "+",
-          "offset_mm": [
-            -5,
-            20,
-            0
-          ]
-        },
-        {
-          "name": "-",
-          "offset_mm": [
-            5,
-            20,
-            0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "soil_sensor_1",
-      "label": "Soil sensor 1",
-      "shape": "board",
-      "size_mm": [
-        23,
-        98,
-        2
-      ],
-      "position_mm": [
-        -60,
-        49,
-        -55
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        0
-      ],
-      "color_hint": "green",
-      "pins": [
-        {
-          "name": "VCC",
-          "offset_mm": [
-            -4,
-            48,
-            0
-          ]
-        },
-        {
-          "name": "GND",
-          "offset_mm": [
-            0,
-            48,
-            0
-          ]
-        },
-        {
-          "name": "AOUT",
-          "offset_mm": [
-            4,
-            48,
-            0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "soil_sensor_2",
-      "label": "Soil sensor 2",
-      "shape": "board",
-      "size_mm": [
-        23,
-        98,
-        2
-      ],
-      "position_mm": [
-        -30,
-        49,
-        -55
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        0
-      ],
-      "color_hint": "green",
-      "pins": [
-        {
-          "name": "VCC",
-          "offset_mm": [
-            -4,
-            48,
-            0
-          ]
-        },
-        {
-          "name": "GND",
-          "offset_mm": [
-            0,
-            48,
-            0
-          ]
-        },
-        {
-          "name": "AOUT",
-          "offset_mm": [
-            4,
-            48,
-            0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "float_switch",
-      "label": "Float switch",
-      "shape": "cylinder",
-      "size_mm": [
-        14,
-        35,
-        14
-      ],
-      "position_mm": [
-        -90,
-        17.5,
-        45
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        0
-      ],
-      "color_hint": "amber",
-      "pins": [
-        {
-          "name": "1",
-          "offset_mm": [
-            -3,
-            17.5,
-            0
-          ]
-        },
-        {
-          "name": "2",
-          "offset_mm": [
-            3,
-            17.5,
-            0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "tubing",
-      "label": "Tubing",
-      "shape": "cylinder",
-      "size_mm": [
-        8,
-        100,
-        8
-      ],
-      "position_mm": [
-        20,
-        4,
-        62
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        90
-      ],
-      "color_hint": "violet",
-      "pins": []
+      "mount": "enclosure",
+      "explode_order": 1,
+      "is_context": false
     },
     {
       "id": "jumper_wires",
       "label": "Wire set",
       "shape": "box",
       "size_mm": [
-        50,
-        6,
-        15
+        50.0,
+        6.0,
+        15.0
       ],
       "position_mm": [
-        -60,
-        3,
-        63
+        270.0,
+        3.0,
+        130.0
       ],
       "rotation_deg": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ],
       "color_hint": "violet",
-      "pins": []
+      "pins": [],
+      "model": "wire_bundle",
+      "assembled_position_mm": [
+        57.0,
+        5.0,
+        0.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "mount": "enclosure",
+      "explode_order": 2,
+      "is_context": false
+    },
+    {
+      "id": "psu",
+      "label": "5V 2A USB-C PSU",
+      "shape": "box",
+      "size_mm": [
+        50.0,
+        30.0,
+        40.0
+      ],
+      "position_mm": [
+        300.0,
+        15.0,
+        -10.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "cyan",
+      "pins": [
+        {
+          "name": "USB-C",
+          "offset_mm": [
+            -25.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "model": "usb_c_psu",
+      "assembled_position_mm": [
+        -105.0,
+        15.0,
+        0.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 7,
+      "is_context": false
+    },
+    {
+      "id": "pump",
+      "label": "5V pump",
+      "shape": "cylinder",
+      "size_mm": [
+        25.0,
+        40.0,
+        25.0
+      ],
+      "position_mm": [
+        215.0,
+        20.0,
+        -10.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "red",
+      "pins": [
+        {
+          "name": "+",
+          "offset_mm": [
+            -5.0,
+            20.0,
+            0.0
+          ]
+        },
+        {
+          "name": "-",
+          "offset_mm": [
+            5.0,
+            20.0,
+            0.0
+          ]
+        }
+      ],
+      "model": "pump_submersible",
+      "assembled_position_mm": [
+        -110.0,
+        22.0,
+        -115.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 6,
+      "is_context": false
+    },
+    {
+      "id": "float_switch",
+      "label": "Float switch",
+      "shape": "cylinder",
+      "size_mm": [
+        14.0,
+        35.0,
+        14.0
+      ],
+      "position_mm": [
+        250.0,
+        17.5,
+        -10.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "amber",
+      "pins": [
+        {
+          "name": "1",
+          "offset_mm": [
+            -3.0,
+            17.5,
+            0.0
+          ]
+        },
+        {
+          "name": "2",
+          "offset_mm": [
+            3.0,
+            17.5,
+            0.0
+          ]
+        }
+      ],
+      "model": "generic_cylinder",
+      "assembled_position_mm": [
+        -70.0,
+        19.5,
+        -135.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 6,
+      "is_context": false
+    },
+    {
+      "id": "tubing",
+      "label": "Tubing",
+      "shape": "cylinder",
+      "size_mm": [
+        8.0,
+        100.0,
+        8.0
+      ],
+      "position_mm": [
+        260.0,
+        4.0,
+        -50.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "color_hint": "violet",
+      "pins": [],
+      "model": "tubing",
+      "assembled_position_mm": [
+        -50.0,
+        62.0,
+        -105.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "mount": "external",
+      "explode_order": 5,
+      "is_context": false
+    },
+    {
+      "id": "soil_sensor_1",
+      "label": "Soil sensor 1",
+      "shape": "board",
+      "size_mm": [
+        23.0,
+        98.0,
+        2.0
+      ],
+      "position_mm": [
+        150.0,
+        1.0,
+        -10.0
+      ],
+      "rotation_deg": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "green",
+      "pins": [
+        {
+          "name": "VCC",
+          "offset_mm": [
+            -4.0,
+            48.0,
+            0.0
+          ]
+        },
+        {
+          "name": "GND",
+          "offset_mm": [
+            0.0,
+            48.0,
+            0.0
+          ]
+        },
+        {
+          "name": "AOUT",
+          "offset_mm": [
+            4.0,
+            48.0,
+            0.0
+          ]
+        }
+      ],
+      "model": "soil_sensor_capacitive",
+      "assembled_position_mm": [
+        5.0,
+        74.0,
+        -120.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 4,
+      "is_context": false
+    },
+    {
+      "id": "soil_sensor_2",
+      "label": "Soil sensor 2",
+      "shape": "board",
+      "size_mm": [
+        23.0,
+        98.0,
+        2.0
+      ],
+      "position_mm": [
+        180.0,
+        1.0,
+        -10.0
+      ],
+      "rotation_deg": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "green",
+      "pins": [
+        {
+          "name": "VCC",
+          "offset_mm": [
+            -4.0,
+            48.0,
+            0.0
+          ]
+        },
+        {
+          "name": "GND",
+          "offset_mm": [
+            0.0,
+            48.0,
+            0.0
+          ]
+        },
+        {
+          "name": "AOUT",
+          "offset_mm": [
+            4.0,
+            48.0,
+            0.0
+          ]
+        }
+      ],
+      "model": "soil_sensor_capacitive",
+      "assembled_position_mm": [
+        95.0,
+        74.0,
+        -120.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 4,
+      "is_context": false
+    },
+    {
+      "id": "water_tank",
+      "label": "Water tank",
+      "shape": "box",
+      "size_mm": [
+        100.0,
+        80.0,
+        70.0
+      ],
+      "position_mm": [
+        -95.0,
+        40.0,
+        -120.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "cyan",
+      "pins": [],
+      "model": "water_tank",
+      "assembled_position_mm": [
+        -95.0,
+        40.0,
+        -120.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 0,
+      "is_context": true
+    },
+    {
+      "id": "plant_pot_1",
+      "label": "Plant pot 1",
+      "shape": "cylinder",
+      "size_mm": [
+        80.0,
+        90.0,
+        80.0
+      ],
+      "position_mm": [
+        5.0,
+        45.0,
+        -120.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "amber",
+      "pins": [],
+      "model": "plant_pot",
+      "assembled_position_mm": [
+        5.0,
+        45.0,
+        -120.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 0,
+      "is_context": true
+    },
+    {
+      "id": "plant_pot_2",
+      "label": "Plant pot 2",
+      "shape": "cylinder",
+      "size_mm": [
+        80.0,
+        90.0,
+        80.0
+      ],
+      "position_mm": [
+        95.0,
+        45.0,
+        -120.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color_hint": "amber",
+      "pins": [],
+      "model": "plant_pot",
+      "assembled_position_mm": [
+        95.0,
+        45.0,
+        -120.0
+      ],
+      "assembled_rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mount": "external",
+      "explode_order": 0,
+      "is_context": true
     }
   ],
   "wires": [
@@ -701,5 +1005,94 @@
       "to_pin": "GND",
       "signal": "ground"
     }
-  ]
+  ],
+  "enclosure": {
+    "center_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "outer_mm": [
+      140.0,
+      70.0,
+      95.0
+    ],
+    "wall_mm": 2.0,
+    "lid_height_mm": 8.0,
+    "standoffs": [
+      {
+        "position_mm": [
+          -38.0,
+          -25.0
+        ],
+        "height_mm": 5.0,
+        "hole_d_mm": 2.5
+      },
+      {
+        "position_mm": [
+          -38.0,
+          25.0
+        ],
+        "height_mm": 5.0,
+        "hole_d_mm": 2.5
+      },
+      {
+        "position_mm": [
+          38.0,
+          -25.0
+        ],
+        "height_mm": 5.0,
+        "hole_d_mm": 2.5
+      },
+      {
+        "position_mm": [
+          38.0,
+          25.0
+        ],
+        "height_mm": 5.0,
+        "hole_d_mm": 2.5
+      }
+    ],
+    "cutouts": [
+      {
+        "name": "USB-C",
+        "face": "-x",
+        "center_mm": [
+          -14.0,
+          -24.0
+        ],
+        "size_mm": [
+          12.0,
+          7.0
+        ],
+        "shape": "rect"
+      },
+      {
+        "name": "tubing",
+        "face": "-z",
+        "center_mm": [
+          -45.0,
+          -15.0
+        ],
+        "size_mm": [
+          9.0,
+          9.0
+        ],
+        "shape": "circle"
+      },
+      {
+        "name": "sensor cable",
+        "face": "-z",
+        "center_mm": [
+          30.0,
+          -20.0
+        ],
+        "size_mm": [
+          14.0,
+          8.0
+        ],
+        "shape": "rect"
+      }
+    ]
+  }
 }

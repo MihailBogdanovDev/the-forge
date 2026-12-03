@@ -1,4 +1,4 @@
-"""LangGraph pipeline: intake -> research -> design -> {source_parts, learn, scene, cad} -> assess -> guide."""
+"""LangGraph pipeline: intake -> research -> design -> {source_parts, learn, scene -> cad} -> assess -> guide."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -36,7 +36,7 @@ class ForgeState(TypedDict, total=False):
 # stage -> state keys that must exist for it to run
 REQUIRES: dict[str, list[str]] = {
     "intake": [], "research": ["brief"], "design": ["brief"], "source_parts": ["design"],
-    "learn": ["design"], "scene": ["design"], "cad": ["design"], "assess": ["design"], "guide": ["design"],
+    "learn": ["design"], "scene": ["design"], "cad": ["scene"], "assess": ["design"], "guide": ["design"],
 }
 
 
@@ -71,8 +71,9 @@ def stage_node(name: str, fn: Callable[[dict, NodeCtx], Awaitable[dict]], requir
 
             try:
                 out = await fn(state, ctx)
+                note = out.pop("_note", "")  # a done-with-message (e.g. CAD template fallback)
                 err = next((getattr(v, "error", None) for v in out.values() if getattr(v, "error", None)), None)
-                st = status("error", str(err)) if err else status("done")
+                st = status("error", str(err)) if err else status("done", note)
             except StageSkipped as exc:
                 out = {}
                 st = status("skipped", str(exc))
@@ -97,7 +98,8 @@ _NODES = {
     "intake": intake, "research": research, "design": design, "source_parts": source_parts,
     "learn": learn, "scene": scene, "cad": cad, "assess": assess, "guide": guide,
 }
-FAN_OUT = ["source_parts", "learn", "scene", "cad"]
+FAN_OUT = ["source_parts", "learn", "scene"]
+JOIN = ["source_parts", "learn", "cad"]
 
 
 def build_graph():
@@ -109,7 +111,8 @@ def build_graph():
     g.add_edge("research", "design")
     for n in FAN_OUT:
         g.add_edge("design", n)
-    g.add_edge(FAN_OUT, "assess")  # join: waits for all four
+    g.add_edge("scene", "cad")  # CAD needs the scene's enclosure spec
+    g.add_edge(JOIN, "assess")  # join: waits for source_parts, learn and cad
     g.add_edge("assess", "guide")
     g.add_edge("guide", END)
     return g.compile()

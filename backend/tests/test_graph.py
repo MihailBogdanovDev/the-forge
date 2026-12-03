@@ -96,3 +96,28 @@ async def test_owned_inventory_marks_bom(tmp_path):
 
 async def test_graph_compiles():
     assert build_graph() is not None
+
+
+async def test_graph_order(tmp_path):
+    if not cad_available():
+        pytest.skip("build123d not installed")
+    p, _, store = await run(tmp_path)
+    assert p.stages["cad"].started_at >= p.stages["scene"].finished_at
+    assert p.stages["assess"].started_at >= p.stages["cad"].finished_at
+    assert p.scene.enclosure is not None
+    assert p.cad.fallback is False and p.cad.lid_glb_url.endswith("lid.glb")
+    for n in ("enclosure.stl", "enclosure.glb", "lid.stl", "lid.glb"):
+        assert (store.cad_dir(p.id) / n).is_file(), n
+
+
+async def test_cad_skipped_when_scene_fails(tmp_path):
+    class FailingScene(MockLLM):
+        async def structured(self, *, stage, **kw):
+            if stage == "scene":
+                raise StageError("scene boom")
+            return await super().structured(stage=stage, **kw)
+
+    p, _, _ = await run(tmp_path, llm=FailingScene())
+    assert p.stages["scene"].state == "error"
+    assert p.stages["cad"].state == "skipped" and "scene" in p.stages["cad"].message
+    assert p.stages["assess"].state == "done" and p.stages["guide"].state == "done"

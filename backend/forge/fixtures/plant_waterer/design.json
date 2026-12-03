@@ -256,16 +256,16 @@
       "role": "Splash-resistant housing for the electronics, with a lid lip and cable holes",
       "category": "mechanical",
       "key_specs": {
-        "Outer size": "110 x 80 x 45 mm",
+        "Outer size": "140 x 70 x 95 mm (W x H x D), base + lid",
         "Wall": "2 mm",
         "Print": "see cad stage"
       },
       "qty": 1,
       "owned": false,
       "size_mm": [
-        110,
-        45,
-        80
+        140,
+        70,
+        95
       ]
     }
   ],

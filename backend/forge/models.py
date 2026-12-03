@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel, Field
 
@@ -169,15 +169,45 @@ class ScenePin(BaseModel):
     offset_mm: list[float]
 
 
+PartModel = Literal[
+    # boards
+    "esp32_devkit", "arduino_uno", "arduino_nano", "pi_pico", "generic_mcu_board", "breadboard_half",
+    "perfboard", "relay_module", "buck_converter", "sensor_module", "soil_sensor_capacitive",
+    # displays
+    "display_oled", "display_eink", "display_lcd1602",
+    # discrete
+    "mosfet_to220", "resistor", "diode", "capacitor_electrolytic", "led_5mm", "push_button",
+    "potentiometer", "buzzer",
+    # motion
+    "pump_submersible", "dc_motor", "servo_sg90",
+    # power
+    "usb_c_psu", "battery_18650", "battery_holder", "lipo_pouch",
+    # connectors
+    "terminal_block", "jst_connector", "wire_bundle", "tubing",
+    # context
+    "plant_pot", "water_tank",
+    # fallbacks
+    "generic_box", "generic_cylinder", "generic_board",
+]
+PART_MODEL_KEYS: tuple[str, ...] = get_args(PartModel)
+
+
 class ScenePart(BaseModel):
     id: str
     label: str
     shape: Literal["box", "cylinder", "board"] = "box"
     size_mm: list[float]
-    position_mm: list[float]
+    position_mm: list[float]          # bench (exploded) layout
     rotation_deg: list[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
     color_hint: Literal["cyan", "amber", "green", "red", "violet"] = "cyan"
     pins: list[ScenePin] = Field(default_factory=list)
+    # v2 (all optional; v1 projects load unchanged)
+    model: PartModel = "generic_box"
+    assembled_position_mm: list[float] | None = None   # None -> same as position_mm
+    assembled_rotation_deg: list[float] | None = None
+    mount: Literal["enclosure", "lid", "external"] = "enclosure"
+    explode_order: int = 0            # 0 comes out first after the lid; equal numbers move together
+    is_context: bool = False          # scenery that is not bought (plant pot, water tank): not in the BOM
 
 
 class SceneWire(BaseModel):
@@ -188,9 +218,33 @@ class SceneWire(BaseModel):
     signal: SignalType = "other"
 
 
+class Standoff(BaseModel):
+    position_mm: list[float]      # [x, z] scene frame (absolute, bench plane)
+    height_mm: float = 5.0
+    hole_d_mm: float = 2.5
+
+
+class Cutout(BaseModel):
+    name: str                     # "USB-C", "tubing", "sensor cable"
+    face: Literal["+x", "-x", "+z", "-z", "+y", "-y"]   # scene frame; +y is the lid top
+    center_mm: list[float]        # [u, v] on that face, from the face centre, mm
+    size_mm: list[float]          # [w, h]; a circle uses w as its diameter
+    shape: Literal["rect", "circle"] = "rect"
+
+
+class EnclosureSpec(BaseModel):
+    center_mm: list[float]        # scene position of the BASE's bottom-centre: [x, 0, z]
+    outer_mm: list[float]         # [width X, height Y (base + lid), depth Z]
+    wall_mm: float = 2.0
+    lid_height_mm: float = 8.0    # top slab of the outer height that is the lid
+    standoffs: list[Standoff] = Field(default_factory=list)
+    cutouts: list[Cutout] = Field(default_factory=list)
+
+
 class Scene(BaseModel):
     parts: list[ScenePart] = Field(default_factory=list)
     wires: list[SceneWire] = Field(default_factory=list)
+    enclosure: EnclosureSpec | None = None
 
 
 # ---- CAD -------------------------------------------------------------------
@@ -212,6 +266,9 @@ class CadDraft(BaseModel):
 class Cad(CadDraft):
     stl_url: str | None = None
     glb_url: str | None = None
+    lid_stl_url: str | None = None
+    lid_glb_url: str | None = None
+    fallback: bool = False        # True when the parametric template was used instead of the AI script
     error: str | None = None
 
 
@@ -252,6 +309,7 @@ class GuideStep(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     checkpoint: str = ""
     minutes: int = 10
+    assembly_parts: list[str] = Field(default_factory=list)  # scene part ids this step puts in place
 
 
 class Guide(BaseModel):

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .cad.brief import enclosure_brief
 from .models import Inventory
 
 PERSONA = (
@@ -52,20 +53,95 @@ SYSTEM_LEARN_EXTRACT = PERSONA + (
     "\n\nTask: convert the notes into 4-6 learning topics, each with why_it_matters and 2-3 resources (kind video/article/docs). "
     "Keep only URLs present in the notes."
 )
+PART_MODEL_DOCS: dict[str, str] = {
+    "esp32_devkit": "ESP32 DevKit board (black PCB, metal RF can, antenna strip, USB port)",
+    "arduino_uno": "Arduino Uno R3 (blue PCB, USB-B, barrel jack, DIP chip)",
+    "arduino_nano": "Arduino Nano (small blue board, mini-USB)",
+    "pi_pico": "Raspberry Pi Pico / Pico W (green board, micro-USB)",
+    "generic_mcu_board": "any other microcontroller dev board",
+    "breadboard_half": "half-size solderless breadboard",
+    "perfboard": "perfboard / stripboard / protoboard that other parts are soldered on",
+    "relay_module": "1-channel relay module (blue relay block, screw terminals)",
+    "buck_converter": "DC-DC buck converter module (e.g. LM2596)",
+    "sensor_module": "generic small sensor breakout (DHT, BME280, HC-SR04 ...)",
+    "soil_sensor_capacitive": "capacitive soil moisture probe (long thin board)",
+    "display_oled": "0.96 in OLED display module",
+    "display_eink": "e-paper display module",
+    "display_lcd1602": "16x2 character LCD",
+    "mosfet_to220": "TO-220 MOSFET or similar power transistor/regulator with heatsink tab",
+    "resistor": "axial resistor",
+    "diode": "axial diode (flyback, Schottky)",
+    "capacitor_electrolytic": "radial electrolytic capacitor",
+    "led_5mm": "5 mm LED",
+    "push_button": "tactile push button",
+    "potentiometer": "rotary potentiometer",
+    "buzzer": "piezo buzzer",
+    "pump_submersible": "small submersible DC water pump with outlet nozzle",
+    "dc_motor": "small DC motor with shaft",
+    "servo_sg90": "SG90 micro servo with horn",
+    "usb_c_psu": "USB-C wall charger / power supply brick",
+    "battery_18650": "18650 Li-ion cell",
+    "battery_holder": "battery holder (AA/18650)",
+    "lipo_pouch": "LiPo pouch cell",
+    "terminal_block": "screw terminal block",
+    "jst_connector": "JST connector with short leads",
+    "wire_bundle": "bundle of jumper wires / hookup wire",
+    "tubing": "flexible silicone tubing (long thin cylinder)",
+    "plant_pot": "terracotta plant pot with soil (context prop, not bought)",
+    "water_tank": "translucent water tank or bucket (context prop, not bought)",
+    "generic_box": "fallback: plain box",
+    "generic_cylinder": "fallback: plain cylinder",
+    "generic_board": "fallback: plain flat board",
+}
+
+
+def part_model_help() -> str:
+    return "\n".join(f"- {k}: {d}" for k, d in PART_MODEL_DOCS.items())
+
+
 SYSTEM_SCENE = PERSONA + (
-    "\n\nTask: lay out the design as a 3D bench scene. Every electronic or mechanical component except the enclosure becomes "
-    "a ScenePart with the same id as the component. Place parts inside x in [-100,100] and z in [-75,75] mm without overlap; "
-    "y is height, with y=0 the bench surface, so set position y to half the part height (or on top of what it rests on). "
-    "Use realistic size_mm [width, height, depth], shape box/cylinder/board, and a color_hint. Give each part the pins used "
-    "in the design connections, with offset_mm relative to the part centre and pin names IDENTICAL to the design. "
-    "Create one wire per design connection."
+    "\n\nTask: lay out the design as a 3D assembly scene: how the finished build looks assembled in its printed "
+    "enclosure, plus a labelled bench layout for taking it apart.\n"
+    "FRAME: millimetres, Y up, y=0 is the bench surface. All positions are part CENTRES. size_mm is [X width, Y height, "
+    "Z depth] of the part's bounding box; rotation_deg is Euler XYZ in degrees.\n"
+    "PARTS: every electronic or mechanical component except the enclosure becomes a ScenePart with the SAME id as the "
+    "design component. Give each part the pins used in the design connections (offset_mm relative to the part centre, "
+    "pin names IDENTICAL to the design) and create one wire per design connection. Pick the best `model` key for each "
+    "part (never leave a recognisable part as generic_box):\n"
+    + part_model_help() +
+    "\nTWO POSES per part: `assembled_position_mm` / `assembled_rotation_deg` is where it sits in the finished build; "
+    "`position_mm` / `rotation_deg` is its place in the exploded bench layout.\n"
+    "MOUNT: `enclosure` = inside the case; `lid` = on or in the lid (displays, buttons, LEDs); `external` = outside the "
+    "case (a wall PSU, a pump, probes, tubing). Set `explode_order` so the highest/top parts come out first (0 first, "
+    "equal numbers move together); externals last.\n"
+    "CONTEXT PROPS: scenery that is not bought, e.g. a `plant_pot` for a soil probe or a `water_tank` for a pump. Add them "
+    "as ScenePart with is_context=true (a unique slug id that is NOT in the design), mount external, bench pose = "
+    "assembled pose (they stay put). Put the external part they hold inside them (probe in the pot, pump in the tank), "
+    "with their own bench pose in the layout.\n"
+    "ENCLOSURE: set `enclosure`: center_mm [x, 0, z] (bottom-centre of the base), outer_mm [width X, height Y incl. lid, "
+    "depth Z] sized around the internal parts with at least 6 mm clearance, wall_mm 2, lid_height_mm 8 (the top slab "
+    "is the lid; parts inside must stay below outer height minus lid height). `standoffs`: one per board mounting point, "
+    "position_mm [x, z] in ABSOLUTE scene coordinates under the board, height_mm so the board sits on it. `cutouts`: one "
+    "per USB port, cable and tube exit. face is the scene face (+x -x +z -z, +y is the lid top); center_mm [u, v] is "
+    "measured from the face centre in mm (+-x faces: u = scene z, v = up; +-z faces: u = scene x, v = up; +-y faces: "
+    "u = scene x, v = scene z); size_mm [w, h]; a circle uses w as its diameter. Align each cutout with the part it "
+    "serves.\n"
+    "RULES (the server clamps violations, but get them right): every enclosure part's assembled box lies inside the "
+    "inner volume (outer minus wall, below the lid); assembled boxes never overlap (touching is fine, e.g. a board on "
+    "a perfboard); external parts and props sit outside the case, near it, on the bench; the bench layout (position_mm) "
+    "is spread out without overlaps starting at least 60 mm to the +X side of the enclosure's right face; bench y is "
+    "half the part's height so parts rest on the bench."
 )
 SYSTEM_CAD = PERSONA + (
-    "\n\nTask: write a build123d script for ONE 3D-printable enclosure for this project, sized around the parts (with clearance). "
+    "\n\nTask: write a build123d script for the 3D-printable enclosure of this project: a BASE and a LID. The user message "
+    "contains an ENCLOSURE BRIEF with final CAD-frame numbers (outer size, wall, lid, standoff positions, cutout "
+    "positions): use them exactly and do not convert coordinates.\n"
     "Rules: Python source only using `from build123d import *` and `import math`; no other imports; no file, network or "
-    "system access; no names starting with underscores; define a top-level `def build() -> Part:` returning the finished part "
-    "(for example `return enc.part` from a BuildPart). Millimetres, Z up, bottom of the box at z=0. Printable without supports: "
-    "2 mm walls, openings for cables and USB, standoffs for the board, a lid lip. Also give print settings."
+    "system access; no names starting with underscores; define a top-level `def build():` that returns a dict "
+    "`{\"base\": <Part>, \"lid\": <Part>}` (use `base.part` / `lid.part` of two BuildPart builders). Both parts stay in "
+    "the same CAD frame; the lid is modelled in its ASSEMBLED position sitting on top of the base. Millimetres, Z up, "
+    "box centred on X and Y, bottom at z=0. Open-top base with a floor, standoffs with pilot holes, the cutouts from the "
+    "brief, and a lid with a lip that nests inside the base. Printable without supports. Also give print settings."
 )
 SYSTEM_ASSESS = PERSONA + (
     "\n\nTask: honestly assess feasibility: score 0-100, difficulty, hours, cost, risks with mitigations, skill gaps, hazards "
@@ -74,7 +150,11 @@ SYSTEM_ASSESS = PERSONA + (
 SYSTEM_GUIDE = PERSONA + (
     "\n\nTask: write an ordered build guide of 8-12 steps for the brief's skill level. Each step has a title, summary, markdown "
     "bullet details, parts_used (component ids from the design), tools_used, warnings, a checkpoint that tells the builder "
-    "how to test the step, and minutes. Test sub-circuits before combining them."
+    "how to test the step, and minutes. Test sub-circuits before combining them. "
+    "Each step also has `assembly_parts`: the SCENE part ids (listed in the user message) that this step puts into their "
+    "assembled place in the finished build (leave it empty for pure testing or software steps). Put a part in exactly "
+    "one step; order the steps so the parts that go in first are installed first; the step that closes the case comes "
+    "last. Use only ids from the scene part list."
 )
 
 SYSTEMS = {
@@ -90,7 +170,7 @@ _INPUTS = {
     "source_parts": ["brief", "design"],
     "learn": ["brief", "design"],
     "scene": ["design"],
-    "cad": ["brief", "design"],
+    "cad": ["brief", "design"],  # plus the enclosure brief, built from the scene
     "assess": ["brief", "design", "bom"],
     "guide": ["brief", "design", "bom", "assessment", "learning"],
 }
@@ -108,4 +188,18 @@ def user_prompt(stage: str, state: dict, inventory: Inventory) -> str:
     for key in _INPUTS[stage]:
         if state.get(key) is not None:
             parts.append(f"# {key}\n{_dump(state[key])}")
+    scene = state.get("scene")
+    if scene is not None and stage == "cad":
+        brief = enclosure_brief(scene)
+        if brief:
+            parts.append(f"# ENCLOSURE BRIEF (CAD frame, final numbers)\n{brief}")
+        else:
+            parts.append(
+                "# Enclosure sizing\nNo enclosure spec: size the enclosure around these parts "
+                "(scene frame, centres and sizes in mm)\n"
+                + "\n".join(f"- {p.id}: pos {p.position_mm} size {p.size_mm}" for p in scene.parts if not p.is_context)
+            )
+    if scene is not None and stage == "guide":
+        parts.append("# Scene part ids (use these in assembly_parts)\n" + "\n".join(
+            f"- {p.id}: {p.label} ({p.mount}{', context prop' if p.is_context else ''})" for p in scene.parts))
     return "\n\n".join(parts)

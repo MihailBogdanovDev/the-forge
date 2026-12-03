@@ -2,6 +2,7 @@
 
 Runs an already-validated build123d script, calls build() and exports
 enclosure.stl (mm, Z-up, for slicers) and enclosure.glb (rotated to Y-up, as glTF/three.js expect).
+build() may return one Part (base only) or {"base": Part, "lid": Part}; a lid is exported as lid.stl / lid.glb.
 """
 from __future__ import annotations
 
@@ -20,14 +21,23 @@ def main(script_path: str, out_dir: str) -> None:
     build = namespace.get("build")
     if not callable(build):
         raise RuntimeError("script does not define build()")
-    part = build()
-    if part is None:
+    result = build()
+    if result is None:
         raise RuntimeError("build() returned None")
-    if hasattr(part, "part"):  # a BuildPart builder was returned instead of its Part
-        part = part.part
-    export_stl(part, str(out / "enclosure.stl"))
-    # build123d is Z-up; glTF is Y-up. Rotate only the GLB so STL stays print-oriented.
-    export_gltf(part.rotate(Axis.X, -90), str(out / "enclosure.glb"), binary=True)
+    if isinstance(result, dict):  # {"base": Part, "lid": Part}
+        if "base" not in result:
+            raise RuntimeError('build() returned a dict without a "base" part')
+        parts = {"enclosure": result["base"], "lid": result.get("lid")}
+    else:
+        parts = {"enclosure": result, "lid": None}
+    for name, part in parts.items():
+        if part is None:
+            continue
+        if hasattr(part, "part"):  # a BuildPart builder was returned instead of its Part
+            part = part.part
+        export_stl(part, str(out / f"{name}.stl"))
+        # build123d is Z-up; glTF is Y-up. Rotate only the GLB so STL stays print-oriented.
+        export_gltf(part.rotate(Axis.X, -90), str(out / f"{name}.glb"), binary=True)
 
 
 if __name__ == "__main__":

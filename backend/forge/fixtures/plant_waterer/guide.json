@@ -21,7 +21,8 @@
         "Use PETG or PLA only for a short-term test; PETG tolerates damp environments better."
       ],
       "checkpoint": "Enclosure is printing and every BOM item is accounted for.",
-      "minutes": 20
+      "minutes": 20,
+      "assembly_parts": []
     },
     {
       "n": 2,
@@ -42,7 +43,8 @@
         "Some USB cables are charge-only; if the board is not detected, try another cable."
       ],
       "checkpoint": "The LED blinks and the serial monitor shows your messages.",
-      "minutes": 30
+      "minutes": 30,
+      "assembly_parts": []
     },
     {
       "n": 3,
@@ -66,7 +68,8 @@
         "Only submerge the sensor up to the white line; the electronics above must stay dry."
       ],
       "checkpoint": "Dry and wet readings differ by at least 800 ADC counts and are repeatable.",
-      "minutes": 30
+      "minutes": 30,
+      "assembly_parts": []
     },
     {
       "n": 4,
@@ -85,7 +88,8 @@
       "tools_used": [],
       "warnings": [],
       "checkpoint": "The serial monitor flips between LOW and HIGH when you move the float.",
-      "minutes": 15
+      "minutes": 15,
+      "assembly_parts": []
     },
     {
       "n": 5,
@@ -116,7 +120,8 @@
         "Never run the pump dry for more than a second or two."
       ],
       "checkpoint": "The pump starts and stops on command and the ESP32 does not reset when it switches off.",
-      "minutes": 45
+      "minutes": 45,
+      "assembly_parts": []
     },
     {
       "n": 6,
@@ -147,7 +152,16 @@
         "Solder in a ventilated area and let the iron cool before storing it."
       ],
       "checkpoint": "No shorts between 5 V and GND (multimeter continuity test) and the circuit still passes the step 5 pump test.",
-      "minutes": 90
+      "minutes": 90,
+      "assembly_parts": [
+        "perfboard",
+        "usbc_breakout",
+        "esp32",
+        "mosfet",
+        "r_gate",
+        "r_pulldown",
+        "flyback_diode"
+      ]
     },
     {
       "n": 7,
@@ -173,7 +187,8 @@
         "Test with the pump in a water bowl first; a firmware bug should never be able to run it dry or flood a plant."
       ],
       "checkpoint": "A dry sensor starts one 5 s burst, then nothing happens for 30 minutes; the phone shows the readings.",
-      "minutes": 90
+      "minutes": 90,
+      "assembly_parts": []
     },
     {
       "n": 8,
@@ -198,7 +213,14 @@
         "Keep the pump submerged and the intake clear of debris."
       ],
       "checkpoint": "The lid closes, all leads are strain-relieved and no cable hangs in water.",
-      "minutes": 40
+      "minutes": 40,
+      "assembly_parts": [
+        "jumper_wires",
+        "tubing",
+        "pump",
+        "float_switch",
+        "psu"
+      ]
     },
     {
       "n": 9,
@@ -225,7 +247,11 @@
         "Do not leave the system unattended while away until it has run a full week without problems."
       ],
       "checkpoint": "Seven days with no overwatering, no dry-running and a tank-low alert received on your phone.",
-      "minutes": 60
+      "minutes": 60,
+      "assembly_parts": [
+        "soil_sensor_1",
+        "soil_sensor_2"
+      ]
     }
   ]
 }
