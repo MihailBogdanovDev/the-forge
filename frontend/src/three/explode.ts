@@ -51,3 +51,64 @@ export function benchLevel(parts: ScenePart[]): number {
   }
   return low - 0.005
 }
+
+export interface Sphere {
+  center: Vec3
+  radius: number
+}
+
+/** Smallest-ish sphere enclosing all given spheres (AABB centre, then grown to contain each). Empty -> null. */
+export function boundingSphere(spheres: Sphere[]): Sphere | null {
+  if (!spheres || spheres.length === 0) return null
+  const lo: Vec3 = [Infinity, Infinity, Infinity]
+  const hi: Vec3 = [-Infinity, -Infinity, -Infinity]
+  for (const s of spheres) {
+    for (let i = 0; i < 3; i++) {
+      lo[i] = Math.min(lo[i], s.center[i] - s.radius)
+      hi[i] = Math.max(hi[i], s.center[i] + s.radius)
+    }
+  }
+  const c: Vec3 = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]
+  let r = 0
+  for (const s of spheres) r = Math.max(r, Math.hypot(s.center[0] - c[0], s.center[1] - c[1], s.center[2] - c[2]) + s.radius)
+  return { center: c, radius: r }
+}
+
+/** Bounding sphere of all parts at the given explode factor, plus optional extra spheres (e.g. the enclosure). */
+export function sceneBounds(parts: ScenePart[], center: Vec3, factor: number, extra: Sphere[] = []): Sphere | null {
+  const spheres: Sphere[] = (parts ?? []).map((p) => ({
+    center: explodedPosition(p, center, factor),
+    radius: (Math.hypot(p.size_mm[0], p.size_mm[1], p.size_mm[2]) / 2) * MM,
+  }))
+  return boundingSphere([...spheres, ...extra])
+}
+
+/** Camera distance at which a sphere of `radius` fits the viewport (vertical fov in degrees). */
+export function fitDistance(radius: number, fovDeg: number, aspect: number, margin = 1.15): number {
+  const v = (fovDeg * Math.PI) / 360
+  const h = Math.atan(Math.tan(v) * Math.max(aspect, 0.1))
+  return (radius * margin) / Math.sin(Math.min(v, h))
+}
+
+/** Scene-unit extents (min/max) of the parts in their assembled positions. */
+export function partsExtent(parts: ScenePart[]): { min: Vec3; max: Vec3 } {
+  const min: Vec3 = [Infinity, Infinity, Infinity]
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity]
+  for (const p of parts ?? []) {
+    for (let i = 0; i < 3; i++) {
+      min[i] = Math.min(min[i], (p.position_mm[i] - p.size_mm[i] / 2) * MM)
+      max[i] = Math.max(max[i], (p.position_mm[i] + p.size_mm[i] / 2) * MM)
+    }
+  }
+  if (!isFinite(min[0])) return { min: [0, 0, 0], max: [0, 0, 0] }
+  return { min, max }
+}
+
+/**
+ * Centre of the enclosure ghost (scene units): beside the bench on +X with a gap,
+ * resting on the grid, centred on the parts in Z. `size` is the enclosure size in scene units.
+ */
+export function enclosurePlacement(parts: ScenePart[], size: Vec3, gapMm = 40): Vec3 {
+  const { min, max } = partsExtent(parts)
+  return [max[0] + gapMm * MM + size[0] / 2, benchLevel(parts) + size[1] / 2, (min[2] + max[2]) / 2]
+}

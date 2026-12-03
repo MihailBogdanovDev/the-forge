@@ -1,5 +1,7 @@
-import { useEffect, useMemo } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { BufferGeometry, CanvasTexture, Float32BufferAttribute, Line, LineBasicMaterial, MathUtils, SRGBColorSpace } from 'three'
+import type { Sprite } from 'three'
 
 const W = 512
 const H = 128
@@ -36,8 +38,21 @@ function draw(canvas: HTMLCanvasElement, text: string, sub: string, color: strin
   }
 }
 
-/** Floating label rendered as a sprite (canvas texture), anchored with its bottom edge at the origin. */
-export function PartLabel({ text, sub, color, hot, y }: { text: string; sub: string; color: string; hot: boolean; y: number }) {
+interface LabelProps {
+  text: string
+  sub: string
+  color: string
+  hot: boolean
+  /** height of the label's bottom edge above the origin */
+  y: number
+  /** where the leader line starts (height above origin); omit for no leader */
+  anchorY?: number
+  /** target visibility 0..1, polled every frame */
+  visibility: () => number
+}
+
+/** Floating label rendered as a sprite (canvas texture), anchored with its bottom edge at (0, y, 0), with an optional leader line. */
+export function PartLabel({ text, sub, color, hot, y, anchorY, visibility }: LabelProps) {
   const { canvas, tex } = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = W
@@ -63,10 +78,49 @@ export function PartLabel({ text, sub, color, hot, y }: { text: string; sub: str
 
   useEffect(() => () => tex.dispose(), [tex])
 
-  const s = 0.085
+  const leader = useMemo(() => {
+    if (anchorY == null) return null
+    const g = new BufferGeometry()
+    g.setAttribute('position', new Float32BufferAttribute([0, anchorY, 0, 0, y, 0], 3))
+    const l = new Line(g, new LineBasicMaterial({ color, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }))
+    l.frustumCulled = false
+    return l
+  }, [anchorY, y, color])
+  useEffect(
+    () => () => {
+      leader?.geometry.dispose()
+      ;(leader?.material as LineBasicMaterial | undefined)?.dispose()
+    },
+    [leader],
+  )
+  useEffect(() => {
+    if (leader) leader.renderOrder = hot ? 39 : 19
+  }, [leader, hot])
+
+  const vis = useRef(visibility)
+  vis.current = visibility
+  const o = useRef(0)
+  const sprite = useRef<Sprite>(null)
+  useFrame((_, dt) => {
+    o.current = MathUtils.damp(o.current, vis.current(), 8, dt)
+    const on = o.current > 0.02
+    if (sprite.current) {
+      sprite.current.visible = on
+      sprite.current.material.opacity = o.current
+    }
+    if (leader) {
+      leader.visible = on
+      ;(leader.material as LineBasicMaterial).opacity = o.current * 0.55
+    }
+  })
+
+  const s = hot ? 0.07 : 0.05
   return (
-    <sprite position={[0, y, 0]} center={[0.5, 0]} scale={[s * (W / H), s, 1]} renderOrder={20}>
-      <spriteMaterial map={tex} transparent depthTest={false} depthWrite={false} sizeAttenuation={false} toneMapped={false} />
-    </sprite>
+    <>
+      {leader && <primitive object={leader} />}
+      <sprite ref={sprite} position={[0, y, 0]} center={[0.5, 0]} scale={[s * (W / H), s, 1]} renderOrder={hot ? 40 : 20}>
+        <spriteMaterial map={tex} transparent opacity={0} depthTest={false} depthWrite={false} sizeAttenuation={false} toneMapped={false} />
+      </sprite>
+    </>
   )
 }

@@ -1,11 +1,14 @@
-import { Component, Suspense, useMemo } from 'react'
+import { Component, Suspense, useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Box3, Color, EdgesGeometry, LineBasicMaterial, LineSegments, Mesh, Vector3 } from 'three'
-import type { Object3D } from 'three'
+import type { Group, Object3D } from 'three'
 import { HINT_COLORS, useHoloMaterial } from './HoloMaterial'
-import { MM } from './explode'
-import type { Vec3 } from '../types'
+import { MM, enclosurePlacement } from './explode'
+import type { Sphere } from './explode'
+import { PartLabel } from './PartLabel'
+import type { ScenePart, Vec3 } from '../types'
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -20,14 +23,15 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-function GhostModel({ url, center }: { url: string; center: Vec3 }) {
+function GhostModel({ url, parts, onBounds }: { url: string; parts: ScenePart[]; onBounds: (s: Sphere | null) => void }) {
   const { scene } = useGLTF(url)
-  const mat = useHoloMaterial(HINT_COLORS.cyan, 0.07)
+  const spin = useRef<Group>(null)
+  const mat = useHoloMaterial(HINT_COLORS.cyan, 0.17)
   const edgeMat = useMemo(
-    () => new LineBasicMaterial({ color: new Color(HINT_COLORS.cyan).multiplyScalar(1.4), transparent: true, opacity: 0.7, toneMapped: false }),
+    () => new LineBasicMaterial({ color: new Color(HINT_COLORS.cyan).multiplyScalar(2.2), transparent: true, opacity: 0.95, toneMapped: false }),
     [],
   )
-  const { obj, offset } = useMemo(() => {
+  const { obj, inner, size, unit } = useMemo(() => {
     const clone: Object3D = scene.clone(true)
     const meshes: Mesh[] = []
     clone.traverse((o) => {
@@ -39,22 +43,51 @@ function GhostModel({ url, center }: { url: string; center: Vec3 }) {
     }
     const box = new Box3().setFromObject(clone)
     const c = box.getCenter(new Vector3())
-    return { obj: clone, offset: [-c.x * MM + center[0], -c.y * MM + center[1], -c.z * MM + center[2]] as Vec3 }
-  }, [scene, mat, edgeMat, center])
+    const sz = box.getSize(new Vector3())
+    // glTF is metres by spec (build123d exports that way); treat tiny extents as metres, otherwise as mm
+    const u = Math.max(sz.x, sz.y, sz.z) < 5 ? 1000 : 1
+    return { obj: clone, inner: [-c.x, -c.y, -c.z] as Vec3, size: [sz.x * u * MM, sz.y * u * MM, sz.z * u * MM] as Vec3, unit: u }
+  }, [scene, mat, edgeMat])
+
+  const pos = useMemo(() => enclosurePlacement(parts, size), [parts, size])
+  const radius = Math.hypot(size[0], size[1], size[2]) / 2
+
+  useEffect(() => {
+    onBounds({ center: pos, radius })
+    return () => onBounds(null)
+  }, [pos, radius, onBounds])
+
+  useFrame((_, dt) => {
+    if (spin.current) spin.current.rotation.y += dt * 0.25
+  })
+
   return (
-    <group position={offset} scale={MM}>
-      <primitive object={obj} />
+    <group position={pos}>
+      <group ref={spin} scale={MM * unit}>
+        <group position={inner}>
+          <primitive object={obj} />
+        </group>
+      </group>
+      <PartLabel text="ENCLOSURE · 3D PRINT" sub="" color={HINT_COLORS.cyan} hot={false} y={size[1] / 2 + 0.1} anchorY={size[1] / 2} visibility={() => 1} />
     </group>
   )
 }
 
-/** Ghost wireframe of the AI-generated enclosure. Renders nothing if there is no GLB or it fails to load. */
-export function Enclosure({ url, center }: { url: string | null | undefined; center: Vec3 }) {
+/** Hologram of the AI-generated enclosure, parked beside the bench. Renders nothing if there is no GLB or it fails to load. */
+export function Enclosure({
+  url,
+  parts,
+  onBounds,
+}: {
+  url: string | null | undefined
+  parts: ScenePart[]
+  onBounds: (s: Sphere | null) => void
+}) {
   if (!url) return null
   return (
     <Boundary>
       <Suspense fallback={null}>
-        <GhostModel url={url} center={center} />
+        <GhostModel url={url} parts={parts} onBounds={onBounds} />
       </Suspense>
     </Boundary>
   )

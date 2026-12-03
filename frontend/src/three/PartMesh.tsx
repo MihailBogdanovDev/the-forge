@@ -20,9 +20,13 @@ interface Props {
   center: Vec3
   factor: RefObject<number>
   info?: PartInfo
+  /** assembled-view label priority: true = label shown even when not exploded/hovered */
+  major?: boolean
+  /** stagger slot 0..2 to separate neighbouring labels vertically */
+  slot?: number
 }
 
-export function PartMesh({ part, center, factor, info }: Props) {
+export function PartMesh({ part, center, factor, info, major = true, slot = 0 }: Props) {
   const group = useRef<Group>(null)
   const hl = useRef(0)
   const dim = useRef(0)
@@ -89,7 +93,14 @@ export function PartMesh({ part, center, factor, info }: Props) {
         sub={`${info?.role ?? info?.name ?? ''}${info?.role || info?.name ? ' · ' : ''}${part.size_mm.map((v) => Math.round(v)).join('x')} mm`}
         color={hex}
         hot={hot}
-        y={h / 2 + 0.05}
+        y={h / 2 + 0.08 + slot * 0.07}
+        anchorY={h / 2}
+        visibility={() => {
+          if (hot) return 1
+          const exploded = (factor.current ?? 0) > 0.4
+          const base = major || exploded ? 1 : 0
+          return dimmed ? base * 0.3 : base
+        }}
       />
     </group>
   )
