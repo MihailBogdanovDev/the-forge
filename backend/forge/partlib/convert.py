@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 TRI_BUDGET = 150_000
+RESULT_SENTINEL = "@@FORGE_RESULT@@"  # keep in sync with _convert_worker.py
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 WORKER = Path(__file__).with_name("_convert_worker.py")
 
@@ -84,9 +85,10 @@ async def convert_step(
             raise
         if proc.returncode != 0:
             raise ConvertError(_tail(err.decode("utf-8", "replace")) or f"worker exit code {proc.returncode}")
-        lines = [ln for ln in out.decode("utf-8", "replace").splitlines() if ln.strip()]
+        text = out.decode("utf-8", "replace")
+        payloads = [s[len(RESULT_SENTINEL):] for s in (ln.strip() for ln in text.splitlines()) if s.startswith(RESULT_SENTINEL)]
         try:
-            result = ConvertResult(**json.loads(lines[-1]))
+            result = ConvertResult(**json.loads(payloads[-1]))
         except (IndexError, ValueError, TypeError) as exc:
             raise ConvertError(f"bad worker output: {_tail(out.decode('utf-8', 'replace'), 300)!r}") from exc
         if not tmp.is_file():

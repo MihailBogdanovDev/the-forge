@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 
 
+RESULT_SENTINEL = "@@FORGE_RESULT@@"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
@@ -19,9 +22,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--budget", type=int, default=150_000)
     args = ap.parse_args(argv)
 
-    # OCCT prints progress banners on stdout: route fd 1 to stderr while it runs, keep the JSON line clean.
+    # OCCT prints messages on stdout (C++ streams, possibly buffered until exit). Point fd 1 at stderr for the
+    # whole process lifetime and emit the result on a private dup of the real stdout, behind a sentinel.
     sys.stdout.flush()
-    saved = os.dup(1)
+    real_out = os.dup(1)
     os.dup2(2, 1)
     try:
         from forge.partlib import _core  # noqa: PLC0415 (heavy import, keep after fd swap)
@@ -29,12 +33,10 @@ def main(argv: list[str] | None = None) -> int:
         doc = _core.read_step_doc(Path(args.src))
         result = _core.convert_doc(doc, Path(args.dst), args.rotate, args.budget)
     except Exception as exc:  # noqa: BLE001
-        os.dup2(saved, 1)
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
-    os.dup2(saved, 1)
-    sys.stdout.write(json.dumps(result) + "\n")
-    sys.stdout.flush()
+    sys.stderr.flush()
+    os.write(real_out, (RESULT_SENTINEL + " " + json.dumps(result) + "\n").encode("utf-8"))
     return 0
 
 

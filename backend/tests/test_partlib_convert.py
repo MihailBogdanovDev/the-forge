@@ -139,6 +139,38 @@ async def test_timeout_raises_convert_error(box_step, tmp_path, monkeypatch):
     assert not dst.exists()
 
 
+async def test_worker_output_with_trailing_noise_is_parsed(box_step, tmp_path, monkeypatch):
+    code = (
+        "import sys\n"
+        "sys.stdout.write('RWGltf_CafWriter skipped node B1,27 without geometry data\\r\\n')\n"
+        "sys.stdout.write('@@FORGE_RESULT@@ {\"bbox_mm\": [1, 2, 3], \"triangles\": 7, \"warnings\": []}\\r\\n')\n"
+        "sys.stdout.write('RWGltf_CafWriter skipped node B1,28 without geometry data\\r\\n')\n"
+        "sys.stdout.write('\\r\\n')\n"
+    )
+    monkeypatch.setattr(convert_mod, "_worker_cmd", lambda *a, **k: [sys.executable, "-c", code])
+    dst = tmp_path / "noisy.glb"
+    # the fake worker writes no GLB, so only the parse step is exercised: expect "no GLB", not "bad output"
+    with pytest.raises(ConvertError, match="no GLB"):
+        await convert_step(box_step, dst)
+    # and with a GLB present, the parsed result is returned
+    code2 = code + "import re,sys\nopen(sys.argv[1],'wb').close()\n"
+    monkeypatch.setattr(
+        convert_mod,
+        "_worker_cmd",
+        lambda src, d, *a, **k: [sys.executable, "-c", code2, str(d)],
+    )
+    res = await convert_step(box_step, dst)
+    assert res.bbox_mm == [1, 2, 3] and res.triangles == 7
+    assert dst.exists()
+
+
+async def test_worker_output_without_sentinel_raises(box_step, tmp_path, monkeypatch):
+    code = "print('{\"bbox_mm\": [1, 2, 3], \"triangles\": 7}')"
+    monkeypatch.setattr(convert_mod, "_worker_cmd", lambda *a, **k: [sys.executable, "-c", code])
+    with pytest.raises(ConvertError, match="bad worker output"):
+        await convert_step(box_step, tmp_path / "x.glb")
+
+
 async def test_nonzero_exit_raises_convert_error(tmp_path):
     bad = tmp_path / "bad.step"
     bad.write_text("not a step file")
