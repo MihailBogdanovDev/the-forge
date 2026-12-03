@@ -5,8 +5,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
-    strictPort: true, // backend CORS only allows :5173
+    port: 5180,
+    strictPort: true, // backend CORS allows :5180 (5173 is used by another local project)
     proxy: {
       '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
     },
