@@ -1,4 +1,5 @@
 import { useForge } from '../store'
+import { unreadErrors } from './logFormat'
 import { Panel } from './Panel'
 
 export function BottomBar() {
@@ -8,6 +9,12 @@ export function BottomBar() {
   const setShowEnclosure = useForge((s) => s.setShowEnclosure)
   const autoRotate = useForge((s) => s.autoRotate)
   const setAutoRotate = useForge((s) => s.setAutoRotate)
+  const logOpen = useForge((s) => s.logOpen)
+  const setLogOpen = useForge((s) => s.setLogOpen)
+  const unread = useForge((s) => (s.logOpen ? 0 : unreadErrors(s.log, s.logSeenSeq)))
+  const xray = useForge((s) => s.xray)
+  const setXray = useForge((s) => s.setXray)
+  const real = useForge((s) => s.renderMode === 'real')
   const cad = useForge((s) => s.project?.cad)
   const stl = cad?.stl_url ?? null
   return (
@@ -31,6 +38,17 @@ export function BottomBar() {
         <span className="sw" />
         <span className="t">◇ ENCLOSURE</span>
       </label>
+      {real && (
+        <label className="toggle">
+          <input type="checkbox" checked={xray} onChange={(e) => setXray(e.target.checked)} />
+          <span className="sw" />
+          <span className="t">◌ X-RAY</span>
+        </label>
+      )}
+      <button className={`btn small log-btn ${logOpen ? 'active' : ''}`} onClick={() => setLogOpen(!logOpen)} title="Toggle log (L)">
+        ▤ LOG
+        {unread > 0 && <span className="err-badge">{unread}</span>}
+      </button>
       <a className={`btn small ${stl ? '' : 'disabled'}`} href={stl ?? undefined} download aria-disabled={!stl} title={stl ? 'Download STL' : 'No STL available'}>
         ⬇ STL
       </a>

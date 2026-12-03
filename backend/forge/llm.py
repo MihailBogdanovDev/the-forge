@@ -5,14 +5,27 @@ import asyncio
 import json
 import os
 import random
+import time
 from pathlib import Path
 from typing import Protocol, TypeVar
 
 from pydantic import BaseModel
 
+from . import logbus
+from .models import Usage
+from .pricing import cost_usd
+
 T = TypeVar("T", bound=BaseModel)
 
 DEFAULT_MODEL = "claude-opus-5-5"
+MODEL_MAX_TOKENS = 128_000
+# max_tokens per stage; adaptive thinking shares this budget with the visible output.
+STAGE_MAX_TOKENS: dict[str, int] = {
+    "design": 48_000, "guide": 48_000,
+    "assess": 32_000, "scene": 32_000, "cad": 32_000, "source_parts": 32_000, "learn": 32_000,
+    "intake": 24_000, "research": 24_000,
+}
+DEFAULT_MAX_TOKENS = 32_000
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "plant_waterer"
 
 
@@ -61,6 +74,7 @@ class MockLLM:
         path = FIXTURE_DIR / f"{stage}.json"
         if not path.is_file():
             raise StageError(f"No demo fixture for stage '{stage}'")
+        logbus.log("info", f"mock · fixture {stage}.json")
         scale = _delay_scale()
         if scale > 0:
             await asyncio.sleep(random.uniform(0.6, 1.5) * scale)
@@ -70,6 +84,7 @@ class MockLLM:
         self, *, stage: str, system: str, prompt: str, max_searches: int = 6,
         allowed_domains: list[str] | None = None,
     ) -> str:
+        logbus.log("info", f"mock · research notes for {stage} (no web search)")
         scale = _delay_scale()
         if scale > 0:
             await asyncio.sleep(random.uniform(0.3, 0.8) * scale)
@@ -77,10 +92,19 @@ class MockLLM:
 
 
 # Server-side refusal fallback (beta). Verified present in anthropic SDK >= 2.16:
-# client.beta.messages.parse/create accept `betas=` and `fallbacks=`.
+# client.beta.messages.stream/create accept `betas=` and `fallbacks=`.
 _FALLBACK_KWARGS = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
 _WEB_SEARCH_TOOL = "web_search_20260209"
 _MAX_PAUSE_CONTINUES = 5
+_PROGRESS_EVERY_S = 10.0
+
+
+def _stage_cap(stage: str) -> int:
+    return STAGE_MAX_TOKENS.get(stage, DEFAULT_MAX_TOKENS)
+
+
+def _k(n: int) -> str:
+    return f"{n // 1000}k"
 
 
 class AnthropicLLM:
@@ -88,7 +112,7 @@ class AnthropicLLM:
         import anthropic
 
         self._anthropic = anthropic
-        self.client = client or anthropic.AsyncAnthropic()
+        self.client = client or anthropic.AsyncAnthropic(max_retries=4)
 
     # -- helpers ------------------------------------------------------------
     @staticmethod
@@ -98,52 +122,159 @@ class AnthropicLLM:
             category = getattr(details, "category", None) or "unspecified"
             raise StageError(f"Claude declined this step ({category})")
 
+    @staticmethod
+    def _usage_of(resp, model: str) -> Usage:
+        u = getattr(resp, "usage", None)
+        details = getattr(u, "output_tokens_details", None)
+        tool = getattr(u, "server_tool_use", None)
+        usage = Usage(
+            input_tokens=getattr(u, "input_tokens", 0) or 0,
+            output_tokens=getattr(u, "output_tokens", 0) or 0,
+            thinking_tokens=getattr(details, "thinking_tokens", 0) or 0,
+            web_searches=getattr(tool, "web_search_requests", 0) or 0,
+        )
+        cost = cost_usd(model, usage)
+        if cost is None:
+            logbus.log("warn", f"price unknown for model {model}; cost counted as 0")
+        usage.cost_usd = cost or 0.0
+        return usage
+
+    async def _stream(self, label: str, model: str, **kwargs):
+        """Stream one request, logging progress and web searches. Returns the final message."""
+        started = last = time.monotonic()
+        async with self.client.beta.messages.stream(model=model, **kwargs) as stream:
+            try:
+                return await self._consume(stream, label, started, last)
+            except ValueError:
+                # Parse failed mid-stream (usually truncation at the cap). Those tokens were still billed:
+                # record input from message_start and estimate output as the full cap.
+                self._record_failed(stream, model, kwargs.get("max_tokens", 0), started)
+                raise
+
+    def _record_failed(self, stream, model: str, cap: int, started: float) -> None:
+        snap = getattr(stream, "current_message_snapshot", None)
+        u = getattr(snap, "usage", None)
+        usage = Usage(input_tokens=getattr(u, "input_tokens", 0) or 0, output_tokens=cap)
+        usage.cost_usd = cost_usd(model, usage) or 0.0
+        logbus.add_usage(usage)
+        logbus.log(
+            "info", f"failed attempt billed (estimate) · {usage.input_tokens} in / ~{cap} out · "
+            f"~${usage.cost_usd:.4f}",
+            duration_s=round(time.monotonic() - started, 1), estimated=True, **usage.model_dump(),
+        )
+
+    async def _consume(self, stream, label: str, started: float, last: float):
+        """Iterate stream events (progress + search logging) and return the final message."""
+        text_chars = think_chars = 0
+        async for ev in stream:
+            kind = getattr(ev, "type", None)
+            if kind == "content_block_delta":
+                delta = ev.delta
+                dtype = getattr(delta, "type", None)
+                if dtype == "text_delta":
+                    text_chars += len(delta.text)
+                elif dtype == "thinking_delta":
+                    think_chars += len(delta.thinking)
+            elif kind == "content_block_stop":
+                block = getattr(ev, "content_block", None)
+                if getattr(block, "type", None) == "server_tool_use":
+                    query = (getattr(block, "input", None) or {}).get("query")
+                    if query:
+                        logbus.log("info", f'search: "{query}"', query=query)
+            now = time.monotonic()
+            if now - last >= _PROGRESS_EVERY_S:
+                last = now
+                logbus.log(
+                    "info", f"{label} · streaming {now - started:.0f}s · {text_chars} chars out, "
+                    f"{think_chars} chars thinking",
+                    elapsed_s=round(now - started, 1), chars=text_chars, thinking_chars=think_chars,
+                )
+        return await stream.get_final_message()
+
+    def _record(self, resp, model: str, started: float) -> Usage:
+        usage = self._usage_of(resp, model)
+        logbus.add_usage(usage)
+        logbus.log(
+            "info", f"done · {usage.input_tokens} in / {usage.output_tokens} out "
+            f"({usage.thinking_tokens} thinking) · ${usage.cost_usd:.4f}",
+            duration_s=round(time.monotonic() - started, 1), **usage.model_dump(),
+        )
+        return usage
+
     async def structured(
         self, *, stage: str, system: str, prompt: str, schema: type[T], effort: str = "medium"
     ) -> T:
-        try:
-            resp = await self.client.beta.messages.parse(
-                model=model_for(stage),
-                max_tokens=16000,
-                output_config={"effort": effort},
-                system=system,
-                messages=[{"role": "user", "content": prompt}],
-                output_format=schema,
-                **_FALLBACK_KWARGS,
-            )
-        except self._anthropic.APIError as exc:
-            raise StageError(f"Anthropic API error: {exc}") from exc
-        self._check_refusal(resp)
-        if resp.parsed_output is None:
-            raise StageError(f"Claude returned no structured output (stop_reason={resp.stop_reason})")
-        return resp.parsed_output
+        model = model_for(stage)
+        cap = first_cap = _stage_cap(stage)
+        for attempt in (1, 2):
+            label = f"{model} · effort {effort} · cap {_k(cap)}"
+            logbus.log("info", f"→ {label}", model=model, effort=effort, cap=cap, attempt=attempt)
+            started = time.monotonic()
+            problem = ""
+            try:
+                resp = await self._stream(
+                    label, model, max_tokens=cap, output_config={"effort": effort}, system=system,
+                    messages=[{"role": "user", "content": prompt}], output_format=schema,
+                    **_FALLBACK_KWARGS,
+                )
+            except self._anthropic.APIError as exc:
+                logbus.log("error", f"Anthropic API error: {exc}")
+                raise StageError(f"Anthropic API error: {exc}") from exc
+            except ValueError as exc:  # pydantic.ValidationError too: truncated or invalid JSON
+                problem = "output cut off or invalid"
+                logbus.log("debug", f"parse failure: {str(exc)[:300]}")
+            else:
+                self._record(resp, model, started)
+                self._check_refusal(resp)
+                if resp.stop_reason == "max_tokens":
+                    problem = "hit the token cap"
+                elif resp.parsed_output is None:
+                    problem = f"returned no structured output (stop_reason={resp.stop_reason})"
+                else:
+                    return resp.parsed_output
+            if attempt == 1:
+                new_cap = min(cap * 2, MODEL_MAX_TOKENS)
+                logbus.log("warn", f"{problem}; retrying once with cap {_k(new_cap)}", cap=new_cap)
+                if new_cap == cap:
+                    break
+                cap = new_cap
+        raise StageError(
+            f"{stage.capitalize()} ran out of output room twice ({_k(first_cap)}, then {_k(cap)} tokens). "
+            "Try RETRY, or lower effort."
+        ) if cap != first_cap else StageError(
+            f"{stage.capitalize()} ran out of output room at {_k(cap)} tokens. Try RETRY, or lower effort."
+        )
 
     async def research(
         self, *, stage: str, system: str, prompt: str, max_searches: int = 6,
         allowed_domains: list[str] | None = None,
     ) -> str:
+        model = model_for(stage)
+        cap = _stage_cap(stage)
         tool: dict = {"type": _WEB_SEARCH_TOOL, "name": "web_search", "max_uses": max_searches}
         if allowed_domains:
             tool["allowed_domains"] = allowed_domains
         messages: list[dict] = [{"role": "user", "content": prompt}]
         texts: list[str] = []
         try:
-            for _ in range(_MAX_PAUSE_CONTINUES + 1):
-                resp = await self.client.beta.messages.create(
-                    model=model_for(stage),
-                    max_tokens=16000,
-                    output_config={"effort": "medium"},
-                    system=system,
-                    messages=messages,
-                    tools=[tool],
-                    **_FALLBACK_KWARGS,
+            for turn in range(_MAX_PAUSE_CONTINUES + 1):
+                label = f"{model} · effort medium · cap {_k(cap)} · web search"
+                logbus.log("info", f"→ {label}" + (f" · continue {turn}" if turn else ""), model=model, cap=cap)
+                started = time.monotonic()
+                resp = await self._stream(
+                    label, model, max_tokens=cap, output_config={"effort": "medium"}, system=system,
+                    messages=messages, tools=[tool], **_FALLBACK_KWARGS,
                 )
+                self._record(resp, model, started)
                 self._check_refusal(resp)
+                if resp.stop_reason == "max_tokens":
+                    logbus.log("warn", "research notes hit the token cap; using what was written")
                 texts.extend(b.text for b in resp.content if getattr(b, "type", None) == "text")
                 if resp.stop_reason != "pause_turn":
                     break
                 messages.append({"role": "assistant", "content": resp.content})
         except self._anthropic.APIError as exc:
+            logbus.log("error", f"Anthropic API error: {exc}")
             raise StageError(f"Anthropic API error: {exc}") from exc
         return "\n".join(t for t in texts if t).strip()
 

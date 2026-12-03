@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Grid, Line, Sparkles } from '@react-three/drei'
+import { ContactShadows, Grid, Line, Sparkles } from '@react-three/drei'
+import { useForge } from '../store'
 import type { Group } from 'three'
 
 function circle(r: number, n = 128): [number, number, number][] {
@@ -18,6 +19,38 @@ const RINGS = [
 
 /** Holographic bench: fading grid, HUD rings and drifting motes. */
 export function HoloGrid({ y }: { y: number }) {
+  const real = useForge((s) => s.renderMode === 'real')
+  if (real) return <StudioFloor y={y} />
+  return <HoloGridInner y={y} />
+}
+
+/** Realistic mode: neutral dark studio floor, faint grid, contact shadows. */
+function StudioFloor({ y }: { y: number }) {
+  return (
+    <group position={[0, y, 0]}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.002, 0]} receiveShadow>
+        <circleGeometry args={[7, 72]} />
+        <meshStandardMaterial color="#141a21" roughness={0.85} metalness={0} />
+      </mesh>
+      <Grid
+        args={[20, 20]}
+        cellSize={0.1}
+        cellThickness={0.5}
+        cellColor="#26323d"
+        sectionSize={0.5}
+        sectionThickness={0.8}
+        sectionColor="#34444f"
+        fadeDistance={5}
+        fadeStrength={2}
+        infiniteGrid
+        followCamera={false}
+      />
+      <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={6} blur={2.4} far={1.2} resolution={1024} color="#000000" />
+    </group>
+  )
+}
+
+function HoloGridInner({ y }: { y: number }) {
   const rings = useRef<Group>(null)
   useFrame((_, dt) => {
     rings.current?.children.forEach((c, i) => {

@@ -4,7 +4,9 @@ import { useFrame } from '@react-three/fiber'
 import { BufferGeometry, CatmullRomCurve3, Color, TubeGeometry, Vector3 } from 'three'
 import type { Mesh } from 'three'
 import type { SceneWire, ScenePart, Signal, Vec3 } from '../types'
+import { useForge } from '../store'
 import { pinWorldPosition } from './explode'
+import { REAL_WIRE_COLORS } from './materials'
 
 export const SIGNAL_COLORS: Record<Signal, string> = {
   power: '#ff5d6c',
@@ -36,14 +38,16 @@ export function Wire({ wire, index, parts, center, factor }: Props) {
   const last = useRef(Number.NaN)
   const a = parts.get(wire.from_part)
   const b = parts.get(wire.to_part)
+  const real = useForge((s) => s.renderMode === 'real')
   const color = SIGNAL_COLORS[wire.signal] ?? SIGNAL_COLORS.other
+  const realColor = REAL_WIRE_COLORS[wire.signal] ?? REAL_WIRE_COLORS.other
   const bright = useMemo(() => new Color(color).multiplyScalar(2.4), [color])
   const packetColor = useMemo(() => new Color(color).multiplyScalar(5), [color])
   const isGround = wire.signal === 'ground'
 
   useEffect(() => {
     last.current = Number.NaN // force rebuild when parts change
-  }, [a, b])
+  }, [a, b, real])
   useEffect(() => () => tube.current?.geometry.dispose(), [])
 
   useFrame(({ clock }) => {
@@ -67,10 +71,10 @@ export function Wire({ wire, index, parts, center, factor }: Props) {
       const c = new CatmullRomCurve3(pts, false, 'catmullrom', 0.5)
       curve.current = c
       const old = tube.current.geometry
-      tube.current.geometry = new TubeGeometry(c, 48, 0.0045, 6, false)
+      tube.current.geometry = new TubeGeometry(c, 48, real ? 0.0055 : 0.0045, real ? 8 : 6, false)
       old.dispose()
     }
-    if (packet.current && curve.current && !isGround) {
+    if (packet.current && curve.current && !isGround && !real) {
       const t = (clock.elapsedTime * 0.28 + index * 0.37) % 1
       packet.current.position.copy(curve.current.getPointAt(t))
     }
@@ -79,10 +83,14 @@ export function Wire({ wire, index, parts, center, factor }: Props) {
   if (!a || !b) return null
   return (
     <group>
-      <mesh ref={tube} frustumCulled={false} geometry={PLACEHOLDER}>
-        <meshBasicMaterial color={bright} toneMapped={false} transparent opacity={0.95} />
+      <mesh ref={tube} frustumCulled={false} geometry={PLACEHOLDER} castShadow={real}>
+        {real ? (
+          <meshStandardMaterial color={realColor} roughness={0.55} metalness={0} />
+        ) : (
+          <meshBasicMaterial color={bright} toneMapped={false} transparent opacity={0.95} />
+        )}
       </mesh>
-      {!isGround && (
+      {!isGround && !real && (
         <mesh ref={packet} frustumCulled={false}>
           <sphereGeometry args={[0.013, 10, 10]} />
           <meshBasicMaterial color={packetColor} toneMapped={false} />

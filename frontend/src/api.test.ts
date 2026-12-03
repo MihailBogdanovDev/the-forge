@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest'
+import { parseLogEvent } from './api'
+
+const entry = { seq: 4, ts: '2026-12-03T10:00:00Z', stage: 'design', level: 'warn', msg: 'hi', data: { a: 1 } }
+
+describe('parseLogEvent', () => {
+  it('accepts a flat entry', () => {
+    expect(parseLogEvent(entry)?.seq).toBe(4)
+  })
+  it('accepts a flat entry with a type field', () => {
+    expect(parseLogEvent({ type: 'log', ...entry })?.msg).toBe('hi')
+  })
+  it('accepts a wrapped entry', () => {
+    expect(parseLogEvent({ type: 'log', entry })?.level).toBe('warn')
+    expect(parseLogEvent({ type: 'log', data: entry })?.stage).toBe('design')
+  })
+  it('fills defaults and rejects junk', () => {
+    expect(parseLogEvent({ seq: 1, msg: 'x' })).toMatchObject({ stage: null, level: 'info', data: {} })
+    expect(parseLogEvent({ foo: 1 })).toBeNull()
+    expect(parseLogEvent(null)).toBeNull()
+  })
+})

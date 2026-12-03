@@ -37,12 +37,34 @@ export const STAGE_LABELS: Record<StageName, string> = {
 
 export type StageState = 'pending' | 'running' | 'done' | 'error' | 'skipped'
 
+export interface Usage {
+  input_tokens: number
+  output_tokens: number
+  thinking_tokens: number
+  web_searches: number
+  cost_usd: number
+}
+
 export interface StageStatus {
   state: StageState
   message: string
   started_at: string | null
   finished_at: string | null
+  usage?: Usage | null
+  attempt?: number
 }
+
+export type LogLevel = 'info' | 'warn' | 'error' | 'debug'
+export interface LogEntry {
+  seq: number
+  ts: string
+  stage: string | null
+  level: LogLevel
+  msg: string
+  data: Record<string, unknown>
+}
+
+export type RenderMode = 'holo' | 'real'
 
 export type SkillLevel = 'beginner' | 'intermediate' | 'advanced'
 
@@ -168,15 +190,85 @@ export interface ScenePin {
   name: string
   offset_mm: Vec3
 }
+export type MaterialRole =
+  | 'pcb'
+  | 'pcb_blue'
+  | 'pcb_black'
+  | 'metal'
+  | 'copper'
+  | 'chip'
+  | 'plastic_black'
+  | 'plastic_white'
+  | 'plastic_color'
+  | 'rubber'
+  | 'glass'
+  | 'screen'
+  | 'water'
+  | 'soil'
+  | 'ceramic'
+
+export const PART_MODELS = [
+  // boards
+  'esp32_devkit', 'arduino_uno', 'arduino_nano', 'pi_pico', 'generic_mcu_board', 'breadboard_half', 'perfboard',
+  'relay_module', 'buck_converter', 'sensor_module', 'soil_sensor_capacitive',
+  // displays
+  'display_oled', 'display_eink', 'display_lcd1602',
+  // discrete
+  'mosfet_to220', 'resistor', 'diode', 'capacitor_electrolytic', 'led_5mm', 'push_button', 'potentiometer', 'buzzer',
+  // motion
+  'pump_submersible', 'dc_motor', 'servo_sg90',
+  // power
+  'usb_c_psu', 'battery_18650', 'battery_holder', 'lipo_pouch',
+  // connectors
+  'terminal_block', 'jst_connector', 'wire_bundle', 'tubing',
+  // context
+  'plant_pot', 'water_tank',
+  // fallbacks
+  'generic_box', 'generic_cylinder', 'generic_board',
+] as const
+export type PartModel = (typeof PART_MODELS)[number]
+
+export type Mount = 'enclosure' | 'lid' | 'external'
+
 export interface ScenePart {
   id: string
   label: string
   shape: 'box' | 'cylinder' | 'board'
   size_mm: Vec3
+  /** bench (exploded) layout */
   position_mm: Vec3
   rotation_deg: Vec3
   color_hint: ColorHint
   pins: ScenePin[]
+  // --- Scene v2 (all optional: v1 projects omit them) ---
+  model?: PartModel
+  assembled_position_mm?: Vec3 | null
+  assembled_rotation_deg?: Vec3 | null
+  mount?: Mount
+  explode_order?: number
+  is_context?: boolean
+}
+
+export interface Standoff {
+  position_mm: [number, number]
+  height_mm: number
+  hole_d_mm: number
+}
+export type CutoutFace = '+x' | '-x' | '+z' | '-z' | '+y' | '-y'
+export interface Cutout {
+  name: string
+  face: CutoutFace
+  center_mm: [number, number]
+  size_mm: [number, number]
+  shape: 'rect' | 'circle'
+}
+export interface EnclosureSpec {
+  center_mm: Vec3
+  outer_mm: Vec3
+  wall_mm: number
+  lid_height_mm: number
+  standoffs: Standoff[]
+  cutouts: Cutout[]
 }
 export interface SceneWire {
   from_part: string
@@ -188,6 +280,7 @@ export interface SceneWire {
 export interface Scene {
   parts: ScenePart[]
   wires: SceneWire[]
+  enclosure?: EnclosureSpec | null
 }
 
 export interface PrintSettings {
@@ -202,6 +295,9 @@ export interface Cad {
   script: string
   stl_url: string | null
   glb_url: string | null
+  lid_stl_url?: string | null
+  lid_glb_url?: string | null
+  fallback?: boolean
   error: string | null
   print_settings: PrintSettings
 }
@@ -240,6 +336,7 @@ export interface GuideStep {
   warnings: string[]
   checkpoint: string
   minutes: number
+  assembly_parts?: string[]
 }
 export interface Guide {
   steps: GuideStep[]
@@ -253,6 +350,7 @@ export interface Project {
   status: 'running' | 'done' | 'error'
   stages: Partial<Record<StageName, StageStatus>>
   mock: boolean
+  usage?: Usage | null
   brief?: Brief | null
   prior_art?: PriorArt | null
   design?: Design | null

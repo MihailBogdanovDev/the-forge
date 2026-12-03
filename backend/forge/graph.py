@@ -7,6 +7,7 @@ from typing import Annotated, Any, Awaitable, Callable, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langchain_core.runnables import RunnableConfig
 
+from . import logbus
 from .llm import StageSkipped
 from .models import (
     Assessment, Bom, Brief, Cad, Design, Guide, Learning, PriorArt, Scene, StageStatus,
@@ -46,29 +47,47 @@ def _now() -> datetime:
 def stage_node(name: str, fn: Callable[[dict, NodeCtx], Awaitable[dict]], requires: list[str]):
     async def node(state: ForgeState, config: RunnableConfig) -> dict:
         ctx: NodeCtx = config["configurable"]["ctx"]
-        missing = [k for k in requires if state.get(k) is None]
-        if missing:
-            st = StageStatus(state="skipped", message=f"needs {', '.join(missing)}", finished_at=_now())
+        if name in ctx.keep:  # finished in an earlier attempt: keep as is, emit nothing
+            return {"stages": {}}
+        attempt = ctx.attempts.get(name, 1)
+        with logbus.use_stage(name) as usage:
+            missing = [k for k in requires if state.get(k) is None]
+            if missing:
+                msg = f"needs {', '.join(missing)}"
+                logbus.log("warn", f"skipped: {msg}")
+                st = StageStatus(state="skipped", message=msg, finished_at=_now(), attempt=attempt)
+                await ctx.emit(name, st)
+                return {"stages": {name: st}}
+            started = _now()
+            logbus.log("info", "started" if attempt == 1 else f"started (attempt {attempt})")
+            await ctx.emit(name, StageStatus(state="running", started_at=started, attempt=attempt))
+            out: dict[str, Any] = {}
+
+            def status(state: str, message: str = "") -> StageStatus:
+                return StageStatus(
+                    state=state, message=message, started_at=started, finished_at=_now(),
+                    usage=usage.model_copy(), attempt=attempt,
+                )
+
+            try:
+                out = await fn(state, ctx)
+                err = next((getattr(v, "error", None) for v in out.values() if getattr(v, "error", None)), None)
+                st = status("error", str(err)) if err else status("done")
+            except StageSkipped as exc:
+                out = {}
+                st = status("skipped", str(exc))
+            except Exception as exc:  # noqa: BLE001 - any failure isolates to this stage
+                out = {}
+                st = status("error", str(exc) or type(exc).__name__)
+            secs = round((st.finished_at - started).total_seconds(), 1)
+            if st.state == "done":
+                logbus.log("info", f"done in {secs}s", duration_s=secs)
+            elif st.state == "skipped":
+                logbus.log("warn", f"skipped: {st.message}")
+            else:
+                logbus.log("error", f"error: {st.message}")
             await ctx.emit(name, st)
-            return {"stages": {name: st}}
-        started = _now()
-        await ctx.emit(name, StageStatus(state="running", started_at=started))
-        out: dict[str, Any] = {}
-        try:
-            out = await fn(state, ctx)
-            err = next((getattr(v, "error", None) for v in out.values() if getattr(v, "error", None)), None)
-            st = (
-                StageStatus(state="error", message=str(err), started_at=started, finished_at=_now())
-                if err else StageStatus(state="done", started_at=started, finished_at=_now())
-            )
-        except StageSkipped as exc:
-            out = {}
-            st = StageStatus(state="skipped", message=str(exc), started_at=started, finished_at=_now())
-        except Exception as exc:  # noqa: BLE001 - any failure isolates to this stage
-            out = {}
-            st = StageStatus(state="error", message=str(exc) or type(exc).__name__, started_at=started, finished_at=_now())
-        await ctx.emit(name, st)
-        return {**out, "stages": {name: st}}
+            return {**out, "stages": {name: st}}
 
     node.__name__ = name
     return node

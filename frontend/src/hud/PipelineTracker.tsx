@@ -7,6 +7,8 @@ const ICON: Record<StageState, string> = { pending: '○', running: '', done: '�
 
 export function PipelineTracker() {
   const project = useForge((s) => s.project)
+  const retry = useForge((s) => s.retry)
+  const running = project?.status === 'running'
   return (
     <Panel className="pad">
       <h3 className="panel-title">PIPELINE</h3>
@@ -18,7 +20,15 @@ export function PipelineTracker() {
             <li key={name} className={`stage ${state}`}>
               <span className="ico">{state === 'running' ? <span className="spinner" /> : ICON[state]}</span>
               <span>{STAGE_LABELS[name]}</span>
-              {state === 'running' ? <span className="bar" /> : <span />}
+              {state === 'running' ? (
+                <span className="bar" />
+              ) : (state === 'error' || state === 'skipped') && !running ? (
+                <button className="retry-mini" onClick={() => void retry()} title="Rerun every stage that did not finish; finished stages are kept">
+                  ↻ RETRY
+                </button>
+              ) : (
+                <span />
+              )}
               {st?.message && (state === 'error' || state === 'skipped' || state === 'running') && (
                 <span className="msg">{st.message}</span>
               )}
@@ -26,6 +36,11 @@ export function PipelineTracker() {
           )
         })}
       </ul>
+      {project?.status === 'error' && (
+        <button className="btn red small wide" onClick={() => void retry()}>
+          ↻ RETRY FAILED
+        </button>
+      )}
     </Panel>
   )
 }

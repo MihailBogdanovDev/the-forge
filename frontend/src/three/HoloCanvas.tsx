@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
-import { MathUtils, Vector3 } from 'three'
+import { ACESFilmicToneMapping, MathUtils, NoToneMapping, PCFSoftShadowMap, Vector3 } from 'three'
 import type { PerspectiveCamera } from 'three'
 import { useForge } from '../store'
 import { Brackets } from '../hud/Panel'
@@ -12,9 +12,42 @@ import { Wire } from './Wire'
 import { Enclosure } from './Enclosure'
 import { assemblyCenter, benchLevel, fitDistance, sceneBounds } from './explode'
 import type { Sphere } from './explode'
+import { tickHoloMaterials } from './materials'
+
+/** Local studio lighting for realistic mode: no network HDRI, only Lightformers baked into a small env map. */
+function StudioLights({ y }: { y: number }) {
+  return (
+    <>
+      <hemisphereLight args={['#cfe4f2', '#1a1f26', 0.55]} />
+      <directionalLight
+        position={[2.2, y + 3.2, 1.6]}
+        intensity={2.2}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-3}
+        shadow-camera-right={3}
+        shadow-camera-top={3}
+        shadow-camera-bottom={-3}
+        shadow-camera-near={0.5}
+        shadow-camera-far={12}
+        shadow-bias={-0.0004}
+        shadow-radius={5}
+      />
+      <Environment resolution={256} frames={1} environmentIntensity={0.9}>
+        <Lightformer form="rect" intensity={3.2} color="#fff4e6" position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[8, 8, 1]} />
+        <Lightformer form="rect" intensity={2.2} color="#dfeeff" position={[-5, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 3, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#ffd9b0" position={[5, 1.5, -3]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
+        <Lightformer form="ring" intensity={1.8} color="#ffffff" position={[0, 2.5, -6]} scale={3} />
+        <Lightformer form="rect" intensity={0.6} color="#9fc4e0" position={[0, 0.5, 6]} rotation-y={Math.PI} scale={[8, 2, 1]} />
+      </Environment>
+    </>
+  )
+}
 
 function SceneContents() {
   const project = useForge((s) => s.project)
+  const real = useForge((s) => s.renderMode === 'real')
+  const gl = useThree((st) => st.gl)
   const showEnclosure = useForge((s) => s.showEnclosure)
   const autoRotate = useForge((s) => s.autoRotate)
   const explodeTarget = useForge((s) => s.explode)
@@ -32,7 +65,19 @@ function SceneContents() {
   } | null
   const fit = useRef<{ target: Vector3; dist: number; active: boolean } | null>(null)
 
-  useFrame(({ camera }, dt) => {
+  // filmic tone mapping + soft shadows only in realistic mode; hologram stays on the flat v1 pipeline
+  useEffect(() => {
+    gl.toneMapping = real ? ACESFilmicToneMapping : NoToneMapping
+    gl.toneMappingExposure = 1.05
+    gl.shadowMap.enabled = real
+    gl.shadowMap.type = PCFSoftShadowMap
+    return () => {
+      gl.toneMapping = NoToneMapping
+    }
+  }, [gl, real])
+
+  useFrame(({ camera, clock }, dt) => {
+    tickHoloMaterials(clock.elapsedTime)
     // smoothly follow the explode slider so parts and wires move together
     factor.current = MathUtils.damp(factor.current, useForge.getState().explode, 5, dt)
     // glide to the auto-fit framing until reached or the user grabs the camera
@@ -87,8 +132,8 @@ function SceneContents() {
 
   return (
     <>
-      <color attach="background" args={['#02060c']} />
-      <ambientLight intensity={0.4} />
+      <color attach="background" args={[real ? '#0b0f14' : '#02060c']} />
+      {real ? <StudioLights y={y} /> : <ambientLight intensity={0.4} />}
       <HoloGrid y={y} />
       {parts.map((p) => (
         <PartMesh key={`${project?.id}-${p.id}`} part={p} center={center} factor={factor} info={info.get(p.id)} major={labelMeta.get(p.id)?.major} slot={labelMeta.get(p.id)?.slot} />
@@ -107,10 +152,12 @@ function SceneContents() {
         maxDistance={20}
         maxPolarAngle={Math.PI * 0.495}
       />
-      <EffectComposer multisampling={4}>
-        <Bloom intensity={1.2} luminanceThreshold={0.1} luminanceSmoothing={0.85} mipmapBlur radius={0.75} />
-        <Vignette offset={0.3} darkness={0.7} />
-      </EffectComposer>
+      {!real && (
+        <EffectComposer multisampling={4}>
+          <Bloom intensity={1.2} luminanceThreshold={0.1} luminanceSmoothing={0.85} mipmapBlur radius={0.75} />
+          <Vignette offset={0.3} darkness={0.7} />
+        </EffectComposer>
+      )}
     </>
   )
 }
@@ -118,6 +165,7 @@ function SceneContents() {
 export function HoloCanvas() {
   const project = useForge((s) => s.project)
   const selectPart = useForge((s) => s.selectPart)
+  const real = useForge((s) => s.renderMode === 'real')
   const hasScene = (project?.scene?.parts?.length ?? 0) > 0
   const sceneState = project?.stages?.scene?.state
   const loading = project?.status === 'running' && !hasScene
@@ -126,11 +174,12 @@ export function HoloCanvas() {
   useEffect(() => () => void (document.body.style.cursor = ''), [])
 
   return (
-    <div className="holo-wrap brackets">
+    <div className={`holo-wrap brackets ${real ? 'real' : ''}`}>
       <Brackets />
       <Canvas
         dpr={[1, 2]}
         flat
+        shadows
         camera={{ position: [2.2, 1.6, 2.2], fov: 40, near: 0.05, far: 100 }}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
         onPointerMissed={() => selectPart(null)}
@@ -138,7 +187,7 @@ export function HoloCanvas() {
         <SceneContents />
       </Canvas>
       <div className="holo-overlay" />
-      <div className="holo-hint">HOLOGRAPHIC BENCH · DRAG TO ORBIT · SCROLL TO ZOOM</div>
+      <div className="holo-hint">{real ? 'WORKBENCH' : 'HOLOGRAPHIC BENCH'} · DRAG TO ORBIT · SCROLL TO ZOOM</div>
       {!hasScene && (
         <div className="holo-empty">
           {!project ? (

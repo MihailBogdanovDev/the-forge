@@ -1,7 +1,7 @@
 """Pipeline nodes. Each module exports `async def run(state, ctx) -> dict`."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Awaitable, Callable
 
 from ..llm import LLM
@@ -18,3 +18,5 @@ class NodeCtx:
     project_id: str
     inventory: Inventory
     emit: Emit
+    attempts: dict[str, int] = field(default_factory=dict)  # stage -> attempt number
+    keep: frozenset[str] = frozenset()  # stages already done (retry): not rerun

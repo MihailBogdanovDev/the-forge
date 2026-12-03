@@ -53,38 +53,93 @@ def test_model_for_env_override(monkeypatch):
 # ---- AnthropicLLM against a fake client (no network) ------------------------
 from types import SimpleNamespace as NS
 
-from forge.llm import AnthropicLLM
+from forge import logbus
+from forge.llm import STAGE_MAX_TOKENS, AnthropicLLM
+from forge.logbus import ProjectLog, read_log, use_project_log, use_stage
+from forge.pricing import cost_usd
+from forge.models import Usage
+from forge.store import Store
+
+
+class _FakeStream:
+    def __init__(self, final=None, events=(), raises=None):
+        self.final, self.events, self.raises = final, list(events), raises
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    def __aiter__(self):
+        async def gen():
+            for e in self.events:
+                yield e
+        return gen()
+
+    async def get_final_message(self):
+        if self.raises is not None:
+            raise self.raises
+        return self.final
 
 
 class _FakeMessages:
-    def __init__(self, responses):
-        self.responses, self.calls = list(responses), []
+    def __init__(self, streams):
+        self.streams, self.calls = list(streams), []
 
-    async def parse(self, **kw):
+    def stream(self, **kw):
         self.calls.append(kw)
-        return self.responses.pop(0)
-
-    create = parse
+        return self.streams.pop(0)
 
 
-def _fake(responses):
-    msgs = _FakeMessages(responses)
+def _fake(streams):
+    msgs = _FakeMessages(streams)
     return AnthropicLLM(client=NS(beta=NS(messages=msgs))), msgs
 
 
-async def test_anthropic_structured_ok_and_params():
+def _usage(inp=10, out=20, thinking=None, searches=None):
+    return NS(
+        input_tokens=inp, output_tokens=out,
+        output_tokens_details=NS(thinking_tokens=thinking) if thinking is not None else None,
+        server_tool_use=NS(web_search_requests=searches) if searches is not None else None,
+    )
+
+
+def _msg(parsed=None, stop="end_turn", usage=None, content=()):
+    return NS(stop_reason=stop, stop_details=None, parsed_output=parsed, usage=usage or _usage(),
+              content=list(content))
+
+
+def _truncated():
+    try:
+        Brief.model_validate_json('{"title": "x')
+    except ValueError as exc:  # pydantic.ValidationError
+        return exc
+    raise AssertionError
+
+
+@pytest.fixture
+def run_log(tmp_path):
+    store = Store(tmp_path)
+    plog = ProjectLog(store, "p1")
+    with use_project_log(plog):
+        yield store
+
+
+async def test_anthropic_structured_ok_and_params(run_log):
     brief = Brief(title="t", goal="g")
-    llm, msgs = _fake([NS(stop_reason="end_turn", stop_details=None, parsed_output=brief)])
+    llm, msgs = _fake([_FakeStream(_msg(brief))])
     out = await llm.structured(stage="intake", system="s", prompt="p", schema=Brief, effort="high")
     assert out is brief
     kw = msgs.calls[0]
     assert kw["output_format"] is Brief and kw["output_config"] == {"effort": "high"}
     assert kw["model"] == "claude-opus-5-5" and kw["fallbacks"] == "default"
+    assert kw["max_tokens"] == 24000
     assert not {"temperature", "top_p", "top_k", "thinking", "tool_choice"} & set(kw)
 
 
 async def test_anthropic_refusal_raises_stage_error():
-    llm, _ = _fake([NS(stop_reason="refusal", stop_details=NS(category=None), parsed_output=None)])
+    llm, _ = _fake([_FakeStream(_msg(None, stop="refusal"))])
     with pytest.raises(StageError, match="declined"):
         await llm.structured(stage="design", system="", prompt="", schema=Brief)
 
@@ -92,11 +147,103 @@ async def test_anthropic_refusal_raises_stage_error():
 async def test_anthropic_research_pause_turn_loop():
     block = lambda t: NS(type="text", text=t)
     llm, msgs = _fake([
-        NS(stop_reason="pause_turn", stop_details=None, content=[block("one")]),
-        NS(stop_reason="end_turn", stop_details=None, content=[block("two")]),
+        _FakeStream(_msg(stop="pause_turn", content=[block("one")])),
+        _FakeStream(_msg(stop="end_turn", content=[block("two")])),
     ])
     text = await llm.research(stage="research", system="", prompt="p", max_searches=3, allowed_domains=["a.com"])
     assert text == "one\ntwo"
     tool = msgs.calls[0]["tools"][0]
     assert tool == {"type": "web_search_20260209", "name": "web_search", "max_uses": 3, "allowed_domains": ["a.com"]}
     assert msgs.calls[1]["messages"][-1]["role"] == "assistant"
+    assert msgs.calls[0]["max_tokens"] == 24000
+
+
+def test_stage_caps():
+    assert STAGE_MAX_TOKENS["design"] == 48000 and STAGE_MAX_TOKENS["guide"] == 48000
+    assert STAGE_MAX_TOKENS["intake"] == 24000
+
+
+async def test_structured_truncation_retries_with_double_cap(run_log):
+    brief = Brief(title="t", goal="g")
+    llm, msgs = _fake([_FakeStream(raises=_truncated()), _FakeStream(_msg(brief))])
+    with use_stage("design"):
+        out = await llm.structured(stage="design", system="", prompt="", schema=Brief)
+    assert out is brief
+    assert [c["max_tokens"] for c in msgs.calls] == [48000, 96000]
+    assert any(e.level == "warn" for e in read_log(run_log, "p1"))
+
+
+async def test_structured_stop_reason_max_tokens_retries(run_log):
+    brief = Brief(title="t", goal="g")
+    llm, msgs = _fake([_FakeStream(_msg(None, stop="max_tokens")), _FakeStream(_msg(brief))])
+    assert await llm.structured(stage="intake", system="", prompt="", schema=Brief) is brief
+    assert [c["max_tokens"] for c in msgs.calls] == [24000, 48000]
+
+
+async def test_structured_truncation_twice_raises_stage_error(run_log):
+    llm, msgs = _fake([_FakeStream(raises=_truncated()), _FakeStream(raises=_truncated())])
+    with pytest.raises(StageError) as ei:
+        await llm.structured(stage="design", system="", prompt="", schema=Brief)
+    text = str(ei.value)
+    assert "ran out of output room" in text and "pydantic" not in text.lower()
+    assert len(msgs.calls) == 2
+
+
+async def test_api_error_becomes_stage_error(run_log):
+    import anthropic, httpx
+
+    req = httpx.Request("POST", "http://x")
+    exc = anthropic.APIConnectionError(request=req)
+    llm, _ = _fake([_FakeStream(raises=exc)])
+    with pytest.raises(StageError, match="Anthropic API error"):
+        await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+
+
+async def test_usage_and_cost(run_log):
+    brief = Brief(title="t", goal="g")
+    llm, _ = _fake([_FakeStream(_msg(brief, usage=_usage(1000, 2000, thinking=700, searches=2)))])
+    with use_stage("intake") as acc:
+        await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+    assert (acc.input_tokens, acc.output_tokens, acc.thinking_tokens, acc.web_searches) == (1000, 2000, 700, 2)
+    assert acc.cost_usd == pytest.approx(1000 / 1e6 * 4 + 2000 / 1e6 * 20 + 0.02)
+    done = [e for e in read_log(run_log, "p1") if e.data.get("output_tokens")]
+    assert done and done[0].data["thinking_tokens"] == 700 and done[0].data["web_searches"] == 2
+
+
+async def test_usage_none_fields(run_log):
+    llm, _ = _fake([_FakeStream(_msg(Brief(title="t", goal="g"), usage=_usage(5, 6)))])
+    with use_stage("intake") as acc:
+        await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+    assert acc.thinking_tokens == 0 and acc.web_searches == 0
+
+
+async def test_research_logs_search_queries(run_log):
+    block = NS(type="server_tool_use", name="web_search", input={"query": "IRLZ44N price"})
+    events = [NS(type="content_block_stop", content_block=block)]
+    llm, _ = _fake([_FakeStream(_msg(content=[NS(type="text", text="x")]), events=events)])
+    with use_stage("source_parts"):
+        await llm.research(stage="source_parts", system="", prompt="p")
+    assert any("IRLZ44N price" in e.msg for e in read_log(run_log, "p1"))
+
+
+def test_cost_usd():
+    u = Usage(input_tokens=1_000_000, output_tokens=1_000_000, web_searches=2)
+    assert cost_usd("claude-opus-5-5", u) == 24.02
+    assert cost_usd("claude-haiku-5-5", Usage(input_tokens=1_000_000)) == 0.10
+    assert cost_usd("claude-unknown-9", u) is None
+
+
+async def test_mock_logs_fixture(run_log):
+    with use_stage("intake"):
+        await MockLLM().structured(stage="intake", system="", prompt="", schema=Brief)
+    assert any("mock" in e.msg and "intake.json" in e.msg for e in read_log(run_log, "p1"))
+
+
+async def test_truncated_attempt_is_still_billed(run_log):
+    brief = Brief(title="t", goal="g")
+    llm, _ = _fake([_FakeStream(raises=_truncated()), _FakeStream(_msg(brief, usage=_usage(100, 200)))])
+    with use_stage("design") as acc:
+        await llm.structured(stage="design", system="", prompt="", schema=Brief)
+    # failed attempt estimated at the full 48k cap, plus the successful attempt's 200
+    assert acc.output_tokens == 48000 + 200
+    assert acc.cost_usd > 0.96

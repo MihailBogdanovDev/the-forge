@@ -1,6 +1,7 @@
 import type {
   Health,
   Inventory,
+  LogEntry,
   Project,
   ProjectSummary,
   StageEvent,
@@ -33,6 +34,9 @@ export const createProject = (prompt: string) =>
   }).then(json<Project>)
 export const stopProject = (id: string) =>
   fetch(`${BASE}/projects/${id}/stop`, { method: 'POST' }).then(json<{ stopping: boolean }>)
+export const getLog = (id: string) => fetch(`${BASE}/projects/${id}/log`).then(json<LogEntry[]>)
+export const retryProject = (id: string) =>
+  fetch(`${BASE}/projects/${id}/retry`, { method: 'POST' }).then(json<Project>)
 export const getInventory = () => fetch(`${BASE}/inventory`).then(json<Inventory>)
 export const putInventory = (inv: Inventory) =>
   fetch(`${BASE}/inventory`, {
@@ -44,8 +48,26 @@ export const putInventory = (inv: Inventory) =>
 export interface SubscribeHandlers {
   onProject: (p: Project) => void
   onStage: (e: StageEvent) => void
+  onLog?: (e: LogEntry) => void
   onDone: () => void
   onError?: () => void
+}
+
+/** A log SSE payload may be the LogEntry itself (maybe with a "type":"log" field) or wrapped as {type, entry|log|data}. */
+export function parseLogEvent(raw: unknown): LogEntry | null {
+  if (!raw || typeof raw !== 'object') return null
+  const o = raw as Record<string, unknown>
+  const inner = [o.entry, o.log, o.data].find((v) => v && typeof v === 'object' && typeof (v as LogEntry).seq === 'number')
+  const e = (inner ?? o) as Partial<LogEntry>
+  if (typeof e.seq !== 'number' || typeof e.msg !== 'string') return null
+  return {
+    seq: e.seq,
+    ts: e.ts ?? new Date().toISOString(),
+    stage: e.stage ?? null,
+    level: e.level ?? 'info',
+    msg: e.msg,
+    data: e.data ?? {},
+  }
 }
 
 /** Subscribe to the SSE stream of a project run. Returns an unsubscribe function. */
@@ -73,6 +95,10 @@ export function subscribe(id: string, h: SubscribeHandlers): () => void {
   es.addEventListener('stage', (ev) => {
     const e = parse<StageEvent>(ev as MessageEvent)
     if (e) h.onStage(e)
+  })
+  es.addEventListener('log', (ev) => {
+    const e = parseLogEvent(parse<unknown>(ev as MessageEvent))
+    if (e) h.onLog?.(e)
   })
   es.addEventListener('done', () => {
     close()

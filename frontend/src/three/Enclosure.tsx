@@ -8,6 +8,8 @@ import { HINT_COLORS, useHoloMaterial } from './HoloMaterial'
 import { MM, enclosurePlacement } from './explode'
 import type { Sphere } from './explode'
 import { PartLabel } from './PartLabel'
+import { useForge } from '../store'
+import { enclosureMaterial } from './materials'
 import type { ScenePart, Vec3 } from '../types'
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -25,6 +27,8 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 
 function GhostModel({ url, parts, onBounds }: { url: string; parts: ScenePart[]; onBounds: (s: Sphere | null) => void }) {
   const { scene } = useGLTF(url)
+  const real = useForge((s) => s.renderMode === 'real')
+  const xray = useForge((s) => s.xray)
   const spin = useRef<Group>(null)
   const mat = useHoloMaterial(HINT_COLORS.cyan, 0.17)
   const edgeMat = useMemo(
@@ -38,8 +42,14 @@ function GhostModel({ url, parts, onBounds }: { url: string; parts: ScenePart[];
       if ((o as Mesh).isMesh) meshes.push(o as Mesh)
     })
     for (const m of meshes) {
-      m.material = mat
-      m.add(new LineSegments(new EdgesGeometry(m.geometry, 30), edgeMat))
+      if (real) {
+        m.material = enclosureMaterial(xray)
+        m.castShadow = !xray
+        m.receiveShadow = true
+      } else {
+        m.material = mat
+        m.add(new LineSegments(new EdgesGeometry(m.geometry, 30), edgeMat))
+      }
     }
     const box = new Box3().setFromObject(clone)
     const c = box.getCenter(new Vector3())
@@ -47,7 +57,7 @@ function GhostModel({ url, parts, onBounds }: { url: string; parts: ScenePart[];
     // glTF is metres by spec (build123d exports that way); treat tiny extents as metres, otherwise as mm
     const u = Math.max(sz.x, sz.y, sz.z) < 5 ? 1000 : 1
     return { obj: clone, inner: [-c.x, -c.y, -c.z] as Vec3, size: [sz.x * u * MM, sz.y * u * MM, sz.z * u * MM] as Vec3, unit: u }
-  }, [scene, mat, edgeMat])
+  }, [scene, mat, edgeMat, real, xray])
 
   const pos = useMemo(() => enclosurePlacement(parts, size), [parts, size])
   const radius = Math.hypot(size[0], size[1], size[2]) / 2

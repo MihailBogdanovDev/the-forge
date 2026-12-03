@@ -16,8 +16,9 @@ from .cad.runner import cad_available
 from .env import load_env
 from .events import EventBus
 from .llm import LLM, MockLLM, get_llm, is_mock_mode
-from .models import Inventory, Project, ProjectSummary, new_project
-from .runner import run_project
+from .logbus import read_log
+from .models import STAGES, Inventory, LogEntry, Project, ProjectSummary, StageStatus, new_project
+from .runner import STAGE_OUTPUT, run_project
 from .store import Store, default_store
 
 FILE_RE = re.compile(r"^[\w.-]+\.(stl|glb)$")
@@ -78,15 +79,41 @@ def create_app(store: Store | None = None, llm: LLM | None = None) -> FastAPI:
         project = new_project(prompt, mock=isinstance(the_llm, MockLLM))
         store.save(project)
 
+        launch(project, the_llm)
+        return project
+
+    def launch(project: Project, the_llm: LLM, keep: frozenset[str] = frozenset()) -> None:
         async def emit(event: dict) -> None:
             await bus.publish(project.id, event)
 
-        task = asyncio.create_task(run_project(project, llm=the_llm, store=store, emit_event=emit))
+        task = asyncio.create_task(run_project(project, llm=the_llm, store=store, emit_event=emit, keep=keep))
         app.state.tasks.add(task)
         app.state.runs[project.id] = task
         task.add_done_callback(app.state.tasks.discard)
         task.add_done_callback(lambda _t, pid=project.id: app.state.runs.pop(pid, None))
+
+    @app.post("/api/projects/{id}/retry", status_code=202, response_model=Project)
+    async def retry_project(id: str):
+        project = get_project(id)
+        task = app.state.runs.get(id)
+        if task is not None and not task.done():
+            raise HTTPException(409, "project is already running")
+        keep = frozenset(s for s, st in project.stages.items() if st.state == "done")
+        for name in STAGES:  # everything not done restarts clean, with attempt + 1
+            if name in keep:
+                continue
+            old = project.stages.get(name)
+            project.stages[name] = StageStatus(attempt=(old.attempt if old else 1) + 1)
+            setattr(project, STAGE_OUTPUT[name], None)
+        project.status = "running"
+        store.save(project)
+        launch(project, llm or get_llm(), keep)
         return project
+
+    @app.get("/api/projects/{id}/log", response_model=list[LogEntry])
+    async def project_log(id: str):
+        get_project(id)
+        return read_log(store, id)
 
     @app.post("/api/projects/{id}/stop", status_code=202)
     async def stop_project(id: str):

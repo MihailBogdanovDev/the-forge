@@ -8,6 +8,7 @@ import { useForge } from '../store'
 import type { ScenePart, Vec3 } from '../types'
 import { HINT_COLORS, useHoloMaterial } from './HoloMaterial'
 import { MM, explodedPosition } from './explode'
+import { materialFor, roleForShape } from './materials'
 import { PartLabel } from './PartLabel'
 
 export interface PartInfo {
@@ -37,7 +38,12 @@ export function PartMesh({ part, center, factor, info, major = true, slot = 0 }:
   const dimmed = useForge((s) => s.selectedPartId != null && s.selectedPartId !== part.id)
 
   const hex = HINT_COLORS[part.color_hint] ?? HINT_COLORS.cyan
+  const mode = useForge((s) => s.renderMode)
+  const real = mode === 'real'
   const mat = useHoloMaterial(hex, part.shape === 'board' ? 0.26 : 0.2)
+  // hologram keeps its per-part animated shader (highlight/dim fade); realistic mode goes through materialFor
+  const meshMat = real ? materialFor(roleForShape(part.shape), 'real', part.color_hint, { selected, dim: dimmed }) : mat
+  const metal = real ? materialFor('metal', 'real', part.color_hint) : null
   const edgeColor = new Color(hex).multiplyScalar(hot ? 3 : 1.7)
 
   const [w, h, d] = part.size_mm.map((v) => Math.max(v, 0.5) * MM) as Vec3
@@ -58,7 +64,9 @@ export function PartMesh({ part, center, factor, info, major = true, slot = 0 }:
     <group ref={group}>
       <group rotation={rot}>
         <mesh
-          material={mat}
+          material={meshMat}
+          castShadow={real}
+          receiveShadow={real}
           onPointerOver={(e) => {
             e.stopPropagation()
             hoverPart(part.id)
@@ -78,13 +86,13 @@ export function PartMesh({ part, center, factor, info, major = true, slot = 0 }:
           ) : (
             <boxGeometry args={[w, h, d]} />
           )}
-          <Edges threshold={part.shape === 'cylinder' ? 25 : 15} color={edgeColor} lineWidth={selected ? 2.5 : 1.4} toneMapped={false} />
+          {!real && <Edges threshold={part.shape === 'cylinder' ? 25 : 15} color={edgeColor} lineWidth={selected ? 2.5 : 1.4} toneMapped={false} />}
         </mesh>
         {/* pins */}
         {(part.pins ?? []).map((pin) => (
           <mesh key={pin.name} position={[pin.offset_mm[0] * MM, pin.offset_mm[1] * MM, pin.offset_mm[2] * MM]}>
-            <sphereGeometry args={[0.011, 10, 10]} />
-            <meshBasicMaterial color={new Color(hex).multiplyScalar(2.4)} toneMapped={false} />
+            <sphereGeometry args={[real ? 0.007 : 0.011, 10, 10]} />
+            {metal ? <primitive object={metal} attach="material" /> : <meshBasicMaterial color={new Color(hex).multiplyScalar(2.4)} toneMapped={false} />}
           </mesh>
         ))}
       </group>

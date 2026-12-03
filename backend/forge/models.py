@@ -15,11 +15,44 @@ STAGES: list[StageName] = [
 ]
 
 
+class Usage(BaseModel):
+    input_tokens: int = 0
+    output_tokens: int = 0       # includes thinking
+    thinking_tokens: int = 0
+    web_searches: int = 0
+    cost_usd: float = 0.0        # estimate at list price
+
+    def add(self, other: "Usage") -> None:
+        self.input_tokens += other.input_tokens
+        self.output_tokens += other.output_tokens
+        self.thinking_tokens += other.thinking_tokens
+        self.web_searches += other.web_searches
+        self.cost_usd = round(self.cost_usd + other.cost_usd, 6)
+
+    def sub(self, other: "Usage") -> None:
+        self.input_tokens -= other.input_tokens
+        self.output_tokens -= other.output_tokens
+        self.thinking_tokens -= other.thinking_tokens
+        self.web_searches -= other.web_searches
+        self.cost_usd = round(self.cost_usd - other.cost_usd, 6)
+
+
+class LogEntry(BaseModel):
+    seq: int                     # per project, starts at 1, strictly increasing
+    ts: datetime
+    stage: str | None = None     # None for pipeline-level lines
+    level: Literal["info", "warn", "error", "debug"] = "info"
+    msg: str
+    data: dict = Field(default_factory=dict)
+
+
 class StageStatus(BaseModel):
     state: Literal["pending", "running", "done", "error", "skipped"] = "pending"
     message: str = ""
     started_at: datetime | None = None
     finished_at: datetime | None = None
+    usage: Usage | None = None
+    attempt: int = 1
 
 
 # ---- Brief -----------------------------------------------------------------
@@ -254,6 +287,7 @@ class Project(BaseModel):
     cad: Cad | None = None
     assessment: Assessment | None = None
     guide: Guide | None = None
+    usage: Usage = Field(default_factory=Usage)
 
 
 class ProjectSummary(BaseModel):
