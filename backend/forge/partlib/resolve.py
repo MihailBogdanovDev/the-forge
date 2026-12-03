@@ -102,6 +102,11 @@ def _cached_meta(cache: PartlibCache, c: Candidate) -> dict | None:
         meta = json.loads(mp.read_text(encoding="utf-8"))
         if len(meta["bbox_mm"]) != 3:
             return None
+        if c.source != "script":
+            want = [float(v) for v in (c.entry.rotate_deg if c.entry else [0.0, 0.0, 0.0])]
+            have = [float(v) for v in meta.get("rotate_deg", [0.0, 0.0, 0.0])]
+            if want != have:
+                return None  # stale: rotation changed since conversion
         return meta
     except (OSError, ValueError, KeyError, TypeError):
         return None

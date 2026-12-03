@@ -796,7 +796,7 @@
   "license": "MIT",
   "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
   "rotate_deg": [
-   0,
+   90,
    0,
    0
   ],
@@ -848,7 +848,7 @@
   "license": "MIT",
   "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
   "rotate_deg": [
-   0,
+   90,
    0,
    0
   ],
