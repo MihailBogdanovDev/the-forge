@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
 from .cad.runner import cad_available
+from .env import load_env
 from .events import EventBus
 from .llm import LLM, MockLLM, get_llm, is_mock_mode
 from .models import Inventory, Project, ProjectSummary, new_project
@@ -135,4 +136,5 @@ def create_app(store: Store | None = None, llm: LLM | None = None) -> FastAPI:
     return app
 
 
+load_env()
 app = create_app()

@@ -503,6 +503,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "langgraph" },
     { name = "pydantic" },
+    { name = "python-dotenv" },
     { name = "sse-starlette" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -526,6 +527,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.165.1" },
     { name = "langgraph", specifier = ">=1.2.25" },
     { name = "pydantic", specifier = ">=2" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "sse-starlette", specifier = ">=3.7.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
 ]

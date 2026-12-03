@@ -44,8 +44,15 @@ npm install
 npm run dev                  # http://localhost:5180
 ```
 
-To use real AI, set `ANTHROPIC_API_KEY` before starting the backend. Without it, or with
-`FORGE_MOCK=1`, the app runs in demo mode.
+To use real AI, put your key in `backend/.env`:
+
+```bash
+cp backend/.env.example backend/.env    # Windows: copy backend\.env.example backend\.env
+# then edit backend/.env:  ANTHROPIC_API_KEY=sk-ant-...
+```
+
+`backend/.env` is git-ignored. Variables already set in your shell win over the file. Without a key,
+or with `FORGE_MOCK=1`, the app runs in demo mode.
 
 | Env var | Meaning |
 |---|---|
@@ -53,6 +60,7 @@ To use real AI, set `ANTHROPIC_API_KEY` before starting the backend. Without it,
 | `FORGE_MOCK=1` | Forces demo mode |
 | `FORGE_MODEL_<STAGE>` | Per-stage model override, e.g. `FORGE_MODEL_DESIGN=claude-sonnet-5-5` (default `claude-opus-5-5`) |
 | `FORGE_DATA_DIR` | Where projects are saved (default `backend/data`) |
+| `FORGE_NO_DOTENV=1` | Skip loading `backend/.env` (the test suite sets this) |
 
 ## Tests
 

@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.165.1",
     "langgraph>=1.2.25",
     "pydantic>=2",
+    "python-dotenv>=1.2.4",
     "sse-starlette>=3.7.1",
     "uvicorn[standard]>=0.55.0",
 ]
