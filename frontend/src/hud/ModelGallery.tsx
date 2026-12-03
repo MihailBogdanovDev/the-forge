@@ -47,7 +47,7 @@ function Tile({ e }: { e: CatalogEntry }) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([en]) => en.isIntersecting && setVisible(true), { rootMargin: '200px' })
+    const io = new IntersectionObserver(([en]) => setVisible(en.isIntersecting), { rootMargin: '200px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])

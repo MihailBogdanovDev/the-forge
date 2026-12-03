@@ -496,7 +496,7 @@ a.btn.disabled { opacity: 0.35; pointer-events: none; }
 .models-row { cursor: pointer; }
 .credits { margin-top: 8px; font-size: 12px; color: var(--text-dim); }
 .credits ul { margin: 6px 0 0; padding-left: 18px; }
-.gallery { padding: 16px; color: var(--text); font-family: var(--font-mono); min-height: 100vh; background: #05080c; }
+.gallery { padding: 16px; color: var(--text); font-family: var(--font-mono); height: 100vh; overflow-y: auto; box-sizing: border-box; background: #05080c; }
 .gallery h1 { font-family: var(--font-head); font-size: 14px; letter-spacing: 0.22em; margin: 0 0 12px; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .gallery-tile { border: 1px solid var(--cyan-dim); background: rgba(63, 216, 255, 0.03); }
