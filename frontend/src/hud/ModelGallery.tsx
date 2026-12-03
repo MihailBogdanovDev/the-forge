@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Bounds, OrbitControls, useGLTF } from '@react-three/drei'
+import { Canvas, useThree } from '@react-three/fiber'
+import { OrbitControls, useGLTF } from '@react-three/drei'
 import { BoxGeometry, EdgesGeometry } from 'three'
 import { getModelCatalog } from '../api'
 import { CadBoundary } from '../three/CadModel'
@@ -19,9 +19,21 @@ function WireBox({ size, color }: { size: number[]; color: string }) {
   )
 }
 
+function InvalidateOnMount() {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    invalidate()
+  }, [invalidate])
+  return null
+}
+
 function Glb({ url }: { url: string }) {
   const { scene } = useGLTF(url)
   const obj = useMemo(() => realify(scene), [scene])
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    invalidate()
+  }, [obj, invalidate])
   return (
     <group scale={MM}>
       <primitive object={obj} />
@@ -41,26 +53,32 @@ function Tile({ e }: { e: CatalogEntry }) {
   }, [])
   const size = e.size_mm?.length === 3 ? e.size_mm : [20, 10, 20]
   const bbox = e.bbox_mm?.length === 3 ? e.bbox_mm : null
+  const r = Math.max(...(bbox ?? size)) * MM
   return (
     <div className="gallery-tile" ref={ref}>
       <div className="gallery-view">
         {!e.glb_url ? (
           'not converted yet'
         ) : visible ? (
-          <Canvas frameloop="demand" camera={{ position: [3, 2.5, 3], fov: 35 }} dpr={1}>
+          <Canvas
+            key={e.key}
+            frameloop="demand"
+            camera={{ position: [r * 1.6, r * 1.2, r * 1.6], fov: 35, near: r / 100, far: r * 50 }}
+            dpr={1}
+          >
+            <color attach="background" args={['#0b1a22']} />
             <ambientLight intensity={0.8} />
             <directionalLight position={[3, 5, 2]} intensity={2} />
-            <Bounds fit clip observe margin={1.3}>
-              <CadBoundary>
-                <Suspense fallback={null}>
-                  <Glb url={e.glb_url} />
-                </Suspense>
-              </CadBoundary>
-              {bbox && <WireBox size={bbox} color="#3fd8ff" />}
-              <WireBox size={size} color="#ffb347" />
-              <axesHelper args={[Math.max(...size) * MM * 0.6]} />
-            </Bounds>
-            <OrbitControls makeDefault />
+            <InvalidateOnMount />
+            <CadBoundary>
+              <Suspense fallback={null}>
+                <Glb url={e.glb_url} />
+              </Suspense>
+            </CadBoundary>
+            {bbox && <WireBox size={bbox} color="#3fd8ff" />}
+            <WireBox size={size} color="#ffb347" />
+            <axesHelper args={[Math.max(...size) * MM * 0.6]} />
+            <OrbitControls makeDefault enableZoom={false} target={[0, 0, 0]} />
           </Canvas>
         ) : null}
       </div>
