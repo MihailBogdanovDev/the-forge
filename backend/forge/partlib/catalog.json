@@ -1,0 +1,1738 @@
+[
+ {
+  "key": "adafruit_huzzah32_feather",
+  "tier": "vendor",
+  "title": "Adafruit HUZZAH32 ESP32 Feather",
+  "aliases": [
+   "huzzah32",
+   "esp32 feather"
+  ],
+  "mpns": [
+   "3405"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3405%20ESP32%20Feather%20HUZZAH/3405%20Adafruit%20HUZZAH32%20ESP32%20Feather.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   51,
+   8,
+   23
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_feather_esp32s3",
+  "tier": "vendor",
+  "title": "Adafruit Feather ESP32-S3",
+  "aliases": [
+   "feather esp32-s3",
+   "feather esp32s3"
+  ],
+  "mpns": [
+   "5323"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5323%20Feather%20ESP32-S3/5323%20Feather%20ESP32-S3.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   51,
+   8,
+   23
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_feather_esp32s2",
+  "tier": "vendor",
+  "title": "Adafruit Feather ESP32-S2",
+  "aliases": [
+   "feather esp32-s2"
+  ],
+  "mpns": [
+   "5303"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5303%20Feather%20ESP32-S2/5303%20Feather%20ESP32-S2.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   51,
+   8,
+   23
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_feather_rp2040",
+  "tier": "vendor",
+  "title": "Adafruit Feather RP2040",
+  "aliases": [
+   "feather rp2040"
+  ],
+  "mpns": [
+   "4884"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4884%20Feather%20RP2040/4884%20Feather%20RP2040.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   51,
+   8,
+   23
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_qtpy_rp2040",
+  "tier": "vendor",
+  "title": "Adafruit QT Py RP2040",
+  "aliases": [
+   "qt py rp2040",
+   "qtpy rp2040"
+  ],
+  "mpns": [
+   "4900"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4900%20QTPy%20RP2040/4900%20QTPY-RP2040.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   22,
+   6,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_qtpy_esp32s2",
+  "tier": "vendor",
+  "title": "Adafruit QT Py ESP32-S2",
+  "aliases": [
+   "qt py esp32-s2"
+  ],
+  "mpns": [
+   "5325"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5325%20QTPy%20ESP32S2/5325%20QTPy%20ESP32S2.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   22,
+   6,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_qtpy_esp32_pico",
+  "tier": "vendor",
+  "title": "Adafruit QT Py ESP32 Pico",
+  "aliases": [
+   "qt py esp32 pico"
+  ],
+  "mpns": [
+   "5395"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5395%20QT%20Py%20ESP32%20PICO/5395%20QT%20Py%20ESP32%20PICO.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   22,
+   6,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_metro_esp32s2",
+  "tier": "vendor",
+  "title": "Adafruit Metro ESP32-S2",
+  "aliases": [
+   "metro esp32-s2"
+  ],
+  "mpns": [
+   "4775"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4775%20Metro%20ESP32-S2/4775%20Metro%20ESP32-S2.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   69,
+   14,
+   54
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_metro_328",
+  "tier": "vendor",
+  "title": "Adafruit Metro 328 (Uno-compatible)",
+  "aliases": [
+   "metro 328"
+  ],
+  "mpns": [
+   "2488"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/2488%20Adafruit%20Metro%20328/2488%20Adafruit%20Metro%20328.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   69,
+   14,
+   54
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_oled_128x64_stemma",
+  "tier": "vendor",
+  "title": "Adafruit Monochrome 1.3in 128x64 OLED (STEMMA QT)",
+  "aliases": [
+   "128x64 oled stemma",
+   "1.3 inch oled"
+  ],
+  "mpns": [
+   "938"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/938%20Mono%20128x64%20OLED%20Stemma/938%20Mono%20128x64%20OLED%20Stemma.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   36,
+   6,
+   33
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_oled_128x32",
+  "tier": "vendor",
+  "title": "Adafruit 128x32 I2C OLED",
+  "aliases": [
+   "128x32 oled"
+  ],
+  "mpns": [
+   "931"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/931%20OLED%20128x32%20I2C/931%20OLED%20128x32%20I2C.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   38,
+   5,
+   17
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_eink_154",
+  "tier": "vendor",
+  "title": "Adafruit 1.54in e-ink display (SSD1681)",
+  "aliases": [
+   "1.54 eink",
+   "1.54 inch e-paper"
+  ],
+  "mpns": [
+   "4196"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4196%201.54in%20eink%20display%20SSD1681/4196%201.54in%20eink%20display%20SSD1681.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   38,
+   5,
+   38
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_eink_213_tricolor",
+  "tier": "vendor",
+  "title": "Adafruit 2.13in tri-colour e-ink",
+  "aliases": [
+   "2.13 eink",
+   "2.13 inch e-paper"
+  ],
+  "mpns": [
+   "6366"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/6366%202.13in%20Tri-Color%20eInk/6366%202.13in%20Tri-Color%20eInk.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   60,
+   5,
+   30
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_eink_29_featherwing",
+  "tier": "vendor",
+  "title": "Adafruit 2.9in e-ink FeatherWing",
+  "aliases": [
+   "2.9 eink featherwing",
+   "2.9 inch e-paper"
+  ],
+  "mpns": [
+   "4778"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4778%202.9%20inch%20E-Ink%20Featherwing/4778%202.9%20inch%20E-Ink%20Featherwing.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   80,
+   8,
+   37
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_bme280",
+  "tier": "vendor",
+  "title": "Adafruit BME280 sensor breakout",
+  "aliases": [
+   "bme280"
+  ],
+  "mpns": [
+   "2652"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/2652%20Adafruit%20BME280/Adafruit%20BME280.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   19,
+   3,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_sht40",
+  "tier": "vendor",
+  "title": "Adafruit SHT40 temperature/humidity",
+  "aliases": [
+   "sht40"
+  ],
+  "mpns": [
+   "4885"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4885%20SHT40%20Sensor/4485%20SHT40.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   25,
+   5,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_aht20",
+  "tier": "vendor",
+  "title": "Adafruit AHT20 temperature/humidity",
+  "aliases": [
+   "aht20"
+  ],
+  "mpns": [
+   "4566"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4566%20AHT20%20Sensor/4566-AHT20-Sensor.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   25,
+   5,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_soil_stemma",
+  "tier": "vendor",
+  "title": "Adafruit STEMMA soil sensor",
+  "aliases": [
+   "stemma soil sensor"
+  ],
+  "mpns": [
+   "4026"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4026%20STEMMA%20Soil%20Sensor/4026%20STEMMA%20Soil%20Sensor.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   76,
+   5,
+   20
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_veml7700",
+  "tier": "vendor",
+  "title": "Adafruit VEML7700 lux sensor",
+  "aliases": [
+   "veml7700"
+  ],
+  "mpns": [
+   "5378"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5378%20VEML7700%20Lux%20Sensor/5378%20VEML7700%20Lux%20Sensor.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   25,
+   5,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_vl53l4cd",
+  "tier": "vendor",
+  "title": "Adafruit VL53L4CD distance sensor",
+  "aliases": [
+   "vl53l4cd"
+  ],
+  "mpns": [
+   "5396"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5396%20VL53L4CD%20Sensor/5396%20Adafruit%20VL53L4CD.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   25,
+   5,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_neopixel_ring_12",
+  "tier": "vendor",
+  "title": "NeoPixel Ring 12",
+  "aliases": [
+   "neopixel ring 12"
+  ],
+  "mpns": [
+   "2643"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/2643%20NeoPixel%20Ring%2012/2643%20NeoPixel%20Ring%2012.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   37,
+   4,
+   37
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_neopixel_ring_16",
+  "tier": "vendor",
+  "title": "NeoPixel Ring 16",
+  "aliases": [
+   "neopixel ring 16"
+  ],
+  "mpns": [
+   "1463"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1463%2016x%20NeoPixel%20Ring/1463%2016x%20NeoPixel%20Ring.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   45,
+   4,
+   45
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_neopixel_ring_24",
+  "tier": "vendor",
+  "title": "NeoPixel Ring 24",
+  "aliases": [
+   "neopixel ring 24"
+  ],
+  "mpns": [
+   "1586"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1586%20NeoPixel%20Ring%2024x/24x%20NeoPixel%20Ring%201586.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   66,
+   4,
+   66
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_neopixel_stick_8",
+  "tier": "vendor",
+  "title": "NeoPixel Stick 8",
+  "aliases": [
+   "neopixel stick"
+  ],
+  "mpns": [
+   "1426"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1426%208x%20NeoPixel%20Stick/1426%208x%20NeoPixel%20Stick.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   51,
+   4,
+   10
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_max98357",
+  "tier": "vendor",
+  "title": "Adafruit MAX98357 I2S amplifier",
+  "aliases": [
+   "max98357",
+   "max98357a"
+  ],
+  "mpns": [
+   "3006"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3006%20MAX98357/3006%20MAX98357.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   19,
+   4,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_lipo_charger_usbc",
+  "tier": "vendor",
+  "title": "Adafruit Micro-Lipo charger USB-C",
+  "aliases": [
+   "micro lipo charger"
+  ],
+  "mpns": [
+   "4410"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4410%20Micro%20Lipo%20USBC/4410%20Micro%20Lipo%20USBC.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   20,
+   5,
+   18
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_microsd_breakout",
+  "tier": "vendor",
+  "title": "Adafruit microSD breakout",
+  "aliases": [
+   "microsd breakout"
+  ],
+  "mpns": [
+   "4682"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4682%20Micro%20SD%20Breakout/4682%20Micro%20SD%20Breakout.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   25,
+   5,
+   20
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_lipo_500mah",
+  "tier": "vendor",
+  "title": "LiPo 500mAh",
+  "aliases": [
+   "lipo 500mah"
+  ],
+  "mpns": [
+   "1578"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1578%20500mAh%20battery/1578%20500mAh%20battery.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   36,
+   5,
+   29
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_lipo_1200mah",
+  "tier": "vendor",
+  "title": "LiPo 1200mAh",
+  "aliases": [
+   "lipo 1200mah"
+  ],
+  "mpns": [
+   "258"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/258%201200mAh%20lipo/258%201200mAh%20lipo.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   63,
+   5,
+   35
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_lipo_2000mah",
+  "tier": "vendor",
+  "title": "LiPo 2000mAh",
+  "aliases": [
+   "lipo 2000mah"
+  ],
+  "mpns": [
+   "2011"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/2011%202000mAh%20Battery/2000mAh%20Battery.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   60,
+   8,
+   36
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_battery_9v",
+  "tier": "vendor",
+  "title": "9V battery",
+  "aliases": [
+   "9v battery"
+  ],
+  "mpns": [
+   "1321"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1321%20Battery%209V/1321%20Battery%209V.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   26,
+   48,
+   17
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_battery_3xaa",
+  "tier": "vendor",
+  "title": "3xAA battery holder",
+  "aliases": [
+   "3xaa holder"
+  ],
+  "mpns": [
+   "3842"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3842%203xAA%20Battery/3842%203xAA%20Battery.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   48,
+   16,
+   47
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_micro_servo_metal",
+  "tier": "vendor",
+  "title": "Micro servo, metal gear (MG90-class)",
+  "aliases": [
+   "mg90s",
+   "metal gear micro servo"
+  ],
+  "mpns": [
+   "1143"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1143%20Micro%20Servo%20-%20High%20Torque%20Metal%20Gear/1143%20Micro%20Servo%20High%20Torque%20Metal%20Gear.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   23,
+   29,
+   12
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_nema17",
+  "tier": "vendor",
+  "title": "NEMA-17 stepper motor",
+  "aliases": [
+   "nema 17",
+   "nema17"
+  ],
+  "mpns": [
+   "324"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/324%20NEMA-17%20Stepper%20Motor/324%20NEMA-17%20Stepper%20Motor.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   42,
+   48,
+   42
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_solenoid_large",
+  "tier": "vendor",
+  "title": "Large push-pull solenoid",
+  "aliases": [
+   "solenoid"
+  ],
+  "mpns": [
+   "413"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/413%20Large%20Solenoid/413%20Large%20Solenoid.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   30,
+   25,
+   50
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_speaker_40mm",
+  "tier": "vendor",
+  "title": "Speaker 40mm",
+  "aliases": [
+   "40mm speaker"
+  ],
+  "mpns": [
+   "3968"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3968%20Speaker%2040mm/3968%20Speaker%2040mm.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   40,
+   6,
+   40
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_speaker_3in",
+  "tier": "vendor",
+  "title": "Speaker 3in 8 ohm 1W",
+  "aliases": [
+   "3 inch speaker"
+  ],
+  "mpns": [
+   "1313"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1313%20Speaker%203in%208Ohm%201W/1313%20Speaker%203in%208Ohm%201W.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   77,
+   30,
+   77
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_arcade_button_30mm",
+  "tier": "vendor",
+  "title": "Arcade button 30mm",
+  "aliases": [
+   "arcade button"
+  ],
+  "mpns": [
+   "471"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/471%20Arcade%20Button%2030mm/471%20Arcade%20Button%2030mm.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   34,
+   33,
+   34
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_tactile_12mm",
+  "tier": "vendor",
+  "title": "Tactile switch 12mm (B3F-40xx)",
+  "aliases": [
+   "12mm tactile switch",
+   "b3f-4055"
+  ],
+  "mpns": [
+   "1119",
+   "B3F-4055"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1119%20Tactile%20Switch%2012mm%20%28B3F-40XX%29/1119-12mm-TactileSwitch.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   12,
+   7,
+   12
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_toggle_switch",
+  "tier": "vendor",
+  "title": "Panel toggle switch",
+  "aliases": [
+   "toggle switch"
+  ],
+  "mpns": [
+   "3221"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3221%20Toggle%20Switch/3221%20Toggle%20Switch.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   13,
+   30,
+   8
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_pot_10k",
+  "tier": "vendor",
+  "title": "10K panel potentiometer",
+  "aliases": [
+   "10k potentiometer"
+  ],
+  "mpns": [
+   "562"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/562%2010K%20Potentiometer/562%2010K%20Potentiometer.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   17,
+   25,
+   17
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_joystick_2axis",
+  "tier": "vendor",
+  "title": "Analog 2-axis thumb joystick",
+  "aliases": [
+   "thumb joystick"
+  ],
+  "mpns": [
+   "512"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/512%20Analog%202-axis%20Joystick/512%20Analog%202-axis%20Joystick.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   26,
+   32,
+   34
+  ],
+  "models": []
+ },
+ {
+  "key": "adafruit_rotary_encoder_qt",
+  "tier": "vendor",
+  "title": "Adafruit I2C rotary encoder (STEMMA QT)",
+  "aliases": [
+   "i2c rotary encoder"
+  ],
+  "mpns": [
+   "4991"
+  ],
+  "source_url": "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4991%20QT%20Rotary%20Encoder/4991%20QT%20Rotary%20Encoder.step",
+  "license": "MIT",
+  "attribution": "Adafruit Industries, Adafruit_CAD_Parts (MIT)",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   25,
+   25,
+   25
+  ],
+  "models": []
+ },
+ {
+  "key": "esp32_wroom_32e",
+  "tier": "vendor",
+  "title": "Espressif ESP32-WROOM-32E module",
+  "aliases": [
+   "esp32-wroom-32e",
+   "wroom-32e"
+  ],
+  "mpns": [
+   "ESP32-WROOM-32E"
+  ],
+  "source_url": "https://raw.githubusercontent.com/espressif/kicad-libraries/main/3dmodels/espressif.3dshapes/ESP32-WROOM-32E.STEP",
+  "license": "CC-BY-SA-4.0 with KiCad library exception",
+  "attribution": "Espressif Systems, espressif/kicad-libraries",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   18,
+   3,
+   25.5
+  ],
+  "models": []
+ },
+ {
+  "key": "esp32_s3_wroom_1",
+  "tier": "vendor",
+  "title": "Espressif ESP32-S3-WROOM-1 module",
+  "aliases": [
+   "esp32-s3-wroom-1"
+  ],
+  "mpns": [
+   "ESP32-S3-WROOM-1"
+  ],
+  "source_url": "https://raw.githubusercontent.com/espressif/kicad-libraries/main/3dmodels/espressif.3dshapes/ESP32-S3-WROOM-1.STEP",
+  "license": "CC-BY-SA-4.0 with KiCad library exception",
+  "attribution": "Espressif Systems, espressif/kicad-libraries",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   18,
+   3,
+   25.5
+  ],
+  "models": []
+ },
+ {
+  "key": "esp32_c3_mini_1",
+  "tier": "vendor",
+  "title": "Espressif ESP32-C3-MINI-1 module",
+  "aliases": [
+   "esp32-c3-mini-1"
+  ],
+  "mpns": [
+   "ESP32-C3-MINI-1"
+  ],
+  "source_url": "https://raw.githubusercontent.com/espressif/kicad-libraries/main/3dmodels/espressif.3dshapes/ESP32-C3-MINI-1.STEP",
+  "license": "CC-BY-SA-4.0 with KiCad library exception",
+  "attribution": "Espressif Systems, espressif/kicad-libraries",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   13.2,
+   2.4,
+   16.6
+  ],
+  "models": []
+ },
+ {
+  "key": "esp32_c6_wroom_1",
+  "tier": "vendor",
+  "title": "Espressif ESP32-C6-WROOM-1 module",
+  "aliases": [
+   "esp32-c6-wroom-1"
+  ],
+  "mpns": [
+   "ESP32-C6-WROOM-1"
+  ],
+  "source_url": "https://raw.githubusercontent.com/espressif/kicad-libraries/main/3dmodels/espressif.3dshapes/ESP32-C6-WROOM-1.STEP",
+  "license": "CC-BY-SA-4.0 with KiCad library exception",
+  "attribution": "Espressif Systems, espressif/kicad-libraries",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   18,
+   3,
+   25.5
+  ],
+  "models": []
+ },
+ {
+  "key": "esp32_devkitc_v4",
+  "tier": "library",
+  "title": "ESP32-DevKitC V4",
+  "aliases": [
+   "esp32 devkitc",
+   "esp32-wroom devkit",
+   "esp32 dev board",
+   "esp32 devkit"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   55,
+   13,
+   28
+  ],
+  "models": [
+   "esp32_devkit"
+  ]
+ },
+ {
+  "key": "arduino_uno_r3",
+  "tier": "library",
+  "title": "Arduino Uno R3",
+  "aliases": [
+   "arduino uno",
+   "uno r3"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   69,
+   15,
+   53
+  ],
+  "models": [
+   "arduino_uno"
+  ]
+ },
+ {
+  "key": "arduino_nano",
+  "tier": "library",
+  "title": "Arduino Nano",
+  "aliases": [
+   "nano"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   43,
+   8,
+   18
+  ],
+  "models": [
+   "arduino_nano"
+  ]
+ },
+ {
+  "key": "breadboard_half",
+  "tier": "library",
+  "title": "Half-size breadboard (400 point)",
+  "aliases": [
+   "half breadboard",
+   "400 point breadboard"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   83,
+   9,
+   55
+  ],
+  "models": [
+   "breadboard_half"
+  ]
+ },
+ {
+  "key": "breadboard_full",
+  "tier": "library",
+  "title": "Full-size breadboard (830 point)",
+  "aliases": [
+   "full breadboard",
+   "830 point breadboard"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   165,
+   9,
+   55
+  ],
+  "models": []
+ },
+ {
+  "key": "servo_sg90",
+  "tier": "library",
+  "title": "SG90 micro servo",
+  "aliases": [
+   "sg90",
+   "9g micro servo",
+   "micro servo"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   23,
+   29,
+   12
+  ],
+  "models": [
+   "servo_sg90"
+  ]
+ },
+ {
+  "key": "stepper_28byj48",
+  "tier": "library",
+  "title": "28BYJ-48 stepper motor",
+  "aliases": [
+   "28byj-48",
+   "28byj48",
+   "stepper motor 5v"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   28,
+   19,
+   35
+  ],
+  "models": []
+ },
+ {
+  "key": "driver_uln2003",
+  "tier": "library",
+  "title": "ULN2003 stepper driver board",
+  "aliases": [
+   "uln2003",
+   "uln2003 driver"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   35,
+   15,
+   32
+  ],
+  "models": []
+ },
+ {
+  "key": "ultrasonic_hcsr04",
+  "tier": "library",
+  "title": "HC-SR04 ultrasonic sensor",
+  "aliases": [
+   "hc-sr04",
+   "hcsr04",
+   "ultrasonic sensor"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   45,
+   15,
+   20
+  ],
+  "models": []
+ },
+ {
+  "key": "relay_module_1ch",
+  "tier": "library",
+  "title": "1-channel relay module",
+  "aliases": [
+   "relay module",
+   "5v relay module",
+   "songle relay module"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   50,
+   19,
+   26
+  ],
+  "models": [
+   "relay_module"
+  ]
+ },
+ {
+  "key": "soil_capacitive_v12",
+  "tier": "library",
+  "title": "Capacitive soil moisture sensor v1.2",
+  "aliases": [
+   "capacitive soil moisture sensor v1.2",
+   "capacitive soil moisture sensor",
+   "soil moisture sensor"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   23,
+   4,
+   98
+  ],
+  "models": [
+   "soil_sensor_capacitive"
+  ]
+ },
+ {
+  "key": "pump_mini_dc",
+  "tier": "library",
+  "title": "Mini DC submersible pump",
+  "aliases": [
+   "mini water pump",
+   "submersible pump",
+   "dc water pump"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   24,
+   45,
+   33
+  ],
+  "models": [
+   "pump_submersible"
+  ]
+ },
+ {
+  "key": "dht22",
+  "tier": "library",
+  "title": "DHT22 temperature and humidity sensor",
+  "aliases": [
+   "dht22",
+   "am2302"
+  ],
+  "mpns": [
+   "DHT22",
+   "AM2302"
+  ],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   15,
+   25,
+   8
+  ],
+  "models": []
+ },
+ {
+  "key": "oled_096_i2c",
+  "tier": "library",
+  "title": "0.96 in SSD1306 I2C OLED",
+  "aliases": [
+   "ssd1306 0.96",
+   "0.96 oled",
+   "ssd1306 oled"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   27,
+   4,
+   27
+  ],
+  "models": [
+   "display_oled"
+  ]
+ },
+ {
+  "key": "epaper_29_module",
+  "tier": "library",
+  "title": "2.9 in e-paper module",
+  "aliases": [
+   "2.9 inch e-paper module",
+   "waveshare 2.9",
+   "2.9 e-paper"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   89,
+   7,
+   38
+  ],
+  "models": [
+   "display_eink"
+  ]
+ },
+ {
+  "key": "tp4056_board",
+  "tier": "library",
+  "title": "TP4056 charger board",
+  "aliases": [
+   "tp4056",
+   "tp4056 charger"
+  ],
+  "mpns": [
+   "TP4056"
+  ],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   26,
+   4,
+   17
+  ],
+  "models": []
+ },
+ {
+  "key": "buck_lm2596",
+  "tier": "library",
+  "title": "LM2596 buck converter module",
+  "aliases": [
+   "lm2596",
+   "lm2596 buck"
+  ],
+  "mpns": [
+   "LM2596"
+  ],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   43,
+   14,
+   21
+  ],
+  "models": [
+   "buck_converter"
+  ]
+ },
+ {
+  "key": "cell_18650",
+  "tier": "library",
+  "title": "18650 Li-ion cell",
+  "aliases": [
+   "18650",
+   "18650 battery"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   18,
+   65,
+   18
+  ],
+  "models": [
+   "battery_18650"
+  ]
+ },
+ {
+  "key": "battery_9v",
+  "tier": "library",
+  "title": "9 V battery (PP3)",
+  "aliases": [
+   "9v battery",
+   "pp3"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   26,
+   48,
+   17
+  ],
+  "models": []
+ },
+ {
+  "key": "plant_pot",
+  "tier": "library",
+  "title": "Plant pot",
+  "aliases": [
+   "flower pot",
+   "pot"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   110,
+   95,
+   110
+  ],
+  "models": [
+   "plant_pot"
+  ]
+ },
+ {
+  "key": "water_tank",
+  "tier": "library",
+  "title": "Water tank",
+  "aliases": [
+   "water reservoir",
+   "tank"
+  ],
+  "mpns": [],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   120,
+   140,
+   90
+  ],
+  "models": [
+   "water_tank"
+  ]
+ }
+]

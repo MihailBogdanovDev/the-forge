@@ -1,0 +1,129 @@
+import json
+
+import pytest
+
+from forge.models import CadHint, PART_MODEL_KEYS, ScenePart
+from forge.partlib import catalog as cat
+from forge.partlib import match
+from forge.partlib.kicad_index import KicadIndex, kicad_raw_url
+
+
+def part(**kw):
+    base = dict(id="p1", label="Part", size_mm=[10, 10, 10], position_mm=[0, 0, 0])
+    base.update(kw)
+    return ScenePart(**base)
+
+
+@pytest.fixture(autouse=True)
+def no_local_kicad(monkeypatch):
+    for v in ("KICAD10", "KICAD9", "KICAD8", "KICAD7"):
+        monkeypatch.delenv(f"{v}_3DMODEL_DIR", raising=False)
+    monkeypatch.setattr(match, "local_kicad_dir", lambda: None)
+
+
+def test_user_dropin_wins_case_insensitive(tmp_path):
+    (tmp_path / "ESP32_DevKitC_V4.STP").write_bytes(b"x")
+    (tmp_path / "other.step").write_bytes(b"x")
+    p = part(cad=CadHint(catalog_key="esp32_devkitc_v4"))
+    c = match.candidates(p, tmp_path)
+    assert c[0].tier == "user" and c[0].source == "local"
+    assert c[0].location.endswith("ESP32_DevKitC_V4.STP")
+    assert any(x.tier == "library" for x in c)
+
+
+def test_catalog_by_key_then_by_mpn_alias(tmp_path):
+    c = match.candidates(part(cad=CadHint(catalog_key="adafruit_huzzah32_feather")), tmp_path)
+    assert c[0].tier == "vendor" and c[0].entry.key == "adafruit_huzzah32_feather"
+    assert c[0].source == "url" and c[0].location.startswith("https://")
+    c = match.candidates(part(cad=CadHint(mpn="3405")), tmp_path)
+    assert c[0].entry.key == "adafruit_huzzah32_feather"
+    c = match.candidates(part(label="ESP32 Feather"), tmp_path)
+    assert c[0].entry.key == "adafruit_huzzah32_feather"
+
+
+def test_unknown_license_entry_skipped(tmp_path, monkeypatch):
+    data = [
+        {"key": "bad", "tier": "vendor", "title": "Bad", "aliases": ["badpart"], "mpns": [], "source_url": "https://x/y.step",
+         "license": "unknown", "attribution": "a", "size_mm": [1, 1, 1]},
+        {"key": "empty", "tier": "vendor", "title": "E", "aliases": [], "mpns": [], "source_url": "https://x/z.step",
+         "license": "", "attribution": "a", "size_mm": [1, 1, 1]},
+        {"key": "good", "tier": "vendor", "title": "Good", "aliases": [], "mpns": [], "source_url": "https://x/g.step",
+         "license": "MIT", "attribution": "a", "size_mm": [1, 1, 1]},
+    ]
+    f = tmp_path / "cat.json"
+    f.write_text(json.dumps(data))
+    monkeypatch.setattr(cat, "CATALOG_PATH", f)
+    cat.load_catalog.cache_clear()
+    try:
+        assert [e.key for e in cat.load_catalog()] == ["good"]
+        assert match.candidates(part(label="badpart", cad=CadHint(catalog_key="bad")), tmp_path / "u") == []
+    finally:
+        cat.load_catalog.cache_clear()
+
+
+def test_kicad_exact_then_closest_same_lib_only(tmp_path):
+    c = match.candidates(part(cad=CadHint(kicad="LED_THT/LED_D5.0mm")), tmp_path)
+    k = [x for x in c if x.tier == "kicad"]
+    assert k and k[0].key == "LED_THT__LED_D5.0mm" and k[0].source == "url"
+    assert k[0].location == kicad_raw_url("LED_THT", "LED_D5.0mm")
+    c = match.candidates(part(cad=CadHint(kicad="LED_THT:led_d5.0mm")), tmp_path)
+    assert [x.key for x in c if x.tier == "kicad"] == ["LED_THT__LED_D5.0mm"]
+    # close name, same lib: corrected
+    c = match.candidates(part(cad=CadHint(kicad="LED_THT/LED_D5.0 mm")), tmp_path)
+    assert [x.key for x in c if x.tier == "kicad"] == ["LED_THT__LED_D5.0mm"]
+    # same name in a different lib is NOT matched
+    c = match.candidates(part(cad=CadHint(kicad="Resistor_THT/LED_D5.0mm")), tmp_path)
+    assert not [x for x in c if x.tier == "kicad"]
+    assert KicadIndex.load().closest("Resistor_THT", "LED_D5.0mm") is None
+
+
+def test_kicad_local_dir_preferred(tmp_path, monkeypatch):
+    d = tmp_path / "k" / "LED_THT.3dshapes"
+    d.mkdir(parents=True)
+    (d / "LED_D5.0mm.step").write_bytes(b"x")
+    monkeypatch.setattr(match, "local_kicad_dir", lambda: tmp_path / "k")
+    c = match.candidates(part(cad=CadHint(kicad="LED_THT/LED_D5.0mm")), tmp_path / "u")
+    k = [x for x in c if x.tier == "kicad"][0]
+    assert k.source == "local" and k.location.endswith("LED_D5.0mm.step")
+
+
+def test_kicad_typo_below_cutoff_falls_through_no_raise(tmp_path):
+    for hint in ("LED_THT/Zzzzzz", "Nope/Nope", "garbage", "", "/", "LED_THT/"):
+        c = match.candidates(part(model="led_5mm", cad=CadHint(kicad=hint)), tmp_path)
+        assert not [x for x in c if x.tier == "kicad"]
+
+
+def test_context_prop_goes_to_library_tier(tmp_path):
+    (tmp_path / "plant_pot.step").write_bytes(b"x")
+    p = part(model="plant_pot", is_context=True, label="Plant pot",
+             cad=CadHint(catalog_key="plant_pot", kicad="LED_THT/LED_D5.0mm"))
+    c = match.candidates(p, tmp_path)
+    assert [x.tier for x in c] == ["library"]
+    assert c[0].source == "script" and c[0].location == "plant_pot"
+
+
+def test_library_by_v2_model_key(tmp_path):
+    c = match.candidates(part(model="servo_sg90"), tmp_path)
+    assert [(x.tier, x.location) for x in c] == [("library", "servo_sg90")]
+    assert match.candidates(part(model="generic_box"), tmp_path) == []
+
+
+def test_prompt_keys_lists_every_entry():
+    text = cat.catalog_prompt_keys()
+    entries = cat.load_catalog()
+    assert len(text.splitlines()) == len(entries)
+    for e in entries:
+        assert f"{e.key} — {e.title}" in text
+    tiers = [e.tier for e in entries]
+    assert tiers == sorted(tiers, key=lambda t: t != "vendor")
+
+
+def test_library_models_are_valid_partmodel_keys():
+    lib = [e for e in cat.load_catalog() if e.tier == "library"]
+    assert len(lib) == 21
+    for e in lib:
+        assert all(m in PART_MODEL_KEYS for m in e.models), e.key
+
+
+def test_norm():
+    assert match.norm("ESP32-DevKitC v4!") == "esp32devkitcv4"
