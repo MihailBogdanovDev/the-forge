@@ -6,6 +6,9 @@ tools you need, writes a step-by-step build guide, and points you to learning ma
 up in a holographic 3D workspace (think Tony Stark's lab) with an exploded view and an AI-generated,
 3D-printable enclosure.
 
+![The Forge — assembled view](docs/screenshots/assembled.jpg)
+![The Forge — exploded view](docs/screenshots/exploded.jpg)
+
 > Status: proof of concept. See the [design spec](docs/superpowers/specs/2026-12-03-the-forge-design.md)
 > and the [implementation plan](docs/superpowers/plans/2026-12-03-the-forge-poc.md).
 
