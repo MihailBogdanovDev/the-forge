@@ -9,7 +9,7 @@ import { anim } from './anim'
 import { HINT_COLORS, useHoloMaterial } from './HoloMaterial'
 import { MM } from './explode'
 import { materialFor, roleForShape } from './materials'
-import { modelFor } from './models'
+import { modelFor, refineModelKey } from './models'
 import { CadBoundary, CadModel } from './CadModel'
 import { modelSourceFor } from './cadMaterials'
 import { PartLabel } from './PartLabel'
@@ -49,7 +49,10 @@ export function PartMesh({ part, info, major = true, slot = 0 }: Props) {
   const assets = useForge((s) => s.project?.models)
   const asset = assets?.parts?.[part.id]
   const cadUrl = modelSourceFor(part, assets) === 'cad' ? asset?.glb_url : null
-  const Model = useMemo(() => (part.model ? modelFor(part.model, part.shape) : null), [part.model, part.shape])
+  const Model = useMemo(() => {
+    if (!part.model) return null
+    return modelFor(refineModelKey(part.model, part.shape, part.label), part.shape)
+  }, [part.model, part.shape, part.label])
   // v1 parts (no model key) keep the original single-primitive look with its animated hologram shader
   const meshMat = real ? materialFor(roleForShape(part.shape), 'real', part.color_hint, { selected, dim: dimmed }) : mat
   const metal = real ? materialFor('metal', 'real', part.color_hint) : null

@@ -57,6 +57,7 @@ export const REAL_SPECS: Record<MaterialRole, RealSpec> = {
   plastic_white: { color: '#e8e8e4', roughness: 0.45, metalness: 0 },
   plastic_color: { color: '#ffffff', roughness: 0.45, metalness: 0 }, // overridden by colour hint
   rubber: { color: '#222222', roughness: 0.9, metalness: 0 },
+  foam: { color: '#3a3d42', roughness: 1, metalness: 0 },
   glass: { color: '#ffffff', roughness: 0.05, metalness: 0, opacity: 0.35, physical: { transmission: 0.9, ior: 1.5, thickness: 0.4 } },
   screen: { color: '#050b10', roughness: 0.2, metalness: 0, emissive: '#1a5a78', emissiveIntensity: 0.6, physical: { clearcoat: 1, clearcoatRoughness: 0.1 } },
   water: { color: '#6fb8e8', roughness: 0.05, metalness: 0, opacity: 0.55, physical: { transmission: 0.8, ior: 1.33, thickness: 0.5 } },
@@ -76,6 +77,7 @@ export const HOLO_SPECS: Record<MaterialRole, { alpha: number; gain: number }> =
   plastic_white: { alpha: 0.22, gain: 1 },
   plastic_color: { alpha: 0.2, gain: 1 },
   rubber: { alpha: 0.16, gain: 0.8 },
+  foam: { alpha: 0.16, gain: 0.8 },
   glass: { alpha: 0.12, gain: 0.9 },
   screen: { alpha: 0.28, gain: 1.2 },
   water: { alpha: 0.14, gain: 0.9 },

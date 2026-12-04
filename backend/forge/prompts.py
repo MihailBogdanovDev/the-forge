@@ -89,9 +89,9 @@ PART_MODEL_DOCS: dict[str, str] = {
     "tubing": "flexible silicone tubing (long thin cylinder)",
     "plant_pot": "terracotta plant pot with soil (context prop, not bought)",
     "water_tank": "translucent water tank or bucket (context prop, not bought)",
-    "generic_box": "fallback: plain box",
+    "generic_box": "non-electronic or unknown solid part (enclosure bits, blocks, unidentified solids)",
     "generic_cylinder": "fallback: plain cylinder",
-    "generic_board": "fallback: plain flat board",
+    "generic_board": "unidentified circuit board or module (drawn as a PCB with parts); ONLY for electronics",
 }
 
 
@@ -109,7 +109,10 @@ SYSTEM_SCENE = PERSONA + (
     "pin names IDENTICAL to the design) and create one wire per design connection. Pick the best `model` key for each "
     "part (never leave a recognisable part as generic_box):\n"
     + part_model_help() +
-    "\nTWO POSES per part: `assembled_position_mm` / `assembled_rotation_deg` is where it sits in the finished build; "
+    "\nShape \"board\" and generic_board are ONLY for circuit boards; non-electronic parts (windows, foam, gaskets, tape, "
+    "screws, panels) use shape box (cylinder for screws) with a generic_box/generic_cylinder model and a clear label "
+    "naming the material (the app draws them from the label).\n"
+    "TWO POSES per part: `assembled_position_mm` / `assembled_rotation_deg` is where it sits in the finished build; "
     "`position_mm` / `rotation_deg` is its place in the exploded bench layout.\n"
     "MOUNT: `enclosure` = inside the case; `lid` = on or in the lid (displays, buttons, LEDs); `external` = outside the "
     "case (a wall PSU, a pump, probes, tubing). Set `explode_order` so the highest/top parts come out first (0 first, "

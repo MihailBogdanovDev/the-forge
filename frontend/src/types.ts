@@ -204,6 +204,7 @@ export type MaterialRole =
   | 'plastic_white'
   | 'plastic_color'
   | 'rubber'
+  | 'foam'
   | 'glass'
   | 'screen'
   | 'water'
