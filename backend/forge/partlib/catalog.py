@@ -20,6 +20,7 @@ class CatalogEntry(BaseModel):
     title: str
     aliases: list[str] = []
     mpns: list[str] = []
+    label_match: list[str] = []  # library only: a part label containing one of these selects the entry (implicit)
     source_url: str | None = None
     license: str
     attribution: str = ""

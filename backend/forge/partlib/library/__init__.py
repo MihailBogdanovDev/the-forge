@@ -14,6 +14,7 @@ LIBRARY_KEYS: tuple[str, ...] = (
     "servo_sg90", "stepper_28byj48", "driver_uln2003", "ultrasonic_hcsr04", "relay_module_1ch",
     "soil_capacitive_v12", "pump_mini_dc", "dht22", "oled_096_i2c", "epaper_29_module",
     "tp4056_board", "buck_lm2596", "cell_18650", "battery_9v", "plant_pot", "water_tank",
+    "xiao_esp32c3", "gy302_bh1750", "epaper_154_module",
 )
 
 

@@ -55,6 +55,13 @@ IMPLICIT_KICAD: dict[str, tuple[str, str]] = {
     "jst_connector": ("Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"),
     "battery_holder": ("Battery", "BatteryHolder_Keystone_1042_1x18650"),
 }
+# Defaults picked from the label, for parts that only have a catch-all model key: (label regex, library, name).
+LABEL_KICAD: list[tuple[str, str, str]] = [
+    (r"^(?!.*\bdip\b).*\bslide[\s_-]*switch", "Button_Switch_THT", "SW_Slide_SPDT_Straight_CK_OS102011MS2Q"),
+    (r"^(?!.*(electrolytic|film|board|kit))(?=.*\bcap).*(\d\s?[pn]f\b|\b0\.1\s?[uµμ]f\b)",
+     "Capacitor_THT", "C_Disc_D3.0mm_W1.6mm_P2.50mm"),
+]
+CATCH_ALL_MODELS = ("generic_box", "generic_cylinder", "generic_board")
 # Default vendor catalog entries per PartModel key.
 IMPLICIT_VENDOR: dict[str, str] = {"lipo_pouch": "adafruit_lipo_500mah"}
 
@@ -115,6 +122,8 @@ def _kicad_implicit(part: ScenePart) -> list[Candidate]:
     if parse_cad_ref(part.cad)[1] is not None:  # any explicit hint (even unresolvable) suppresses the guess
         return []
     d = IMPLICIT_KICAD.get(part.model)
+    if not d and part.model in CATCH_ALL_MODELS:
+        d = next(((lib, name) for rx, lib, name in LABEL_KICAD if re.search(rx, part.label, re.IGNORECASE)), None)
     return _kicad(part, f"{d[0]}/{d[1]}", implicit=True) if d else []
 
 
@@ -126,16 +135,19 @@ def _vendor_implicit(part: ScenePart, entries: list[CatalogEntry]) -> list[Candi
 
 def _library(part: ScenePart, entries: list[CatalogEntry]) -> list[Candidate]:
     libs = [e for e in entries if e.tier == "library"]
-    found, implicit = None, False
-    cat = parse_cad_ref(part.cad)[0]
-    if cat:
-        found = next((e for e in libs if e.key == cat), None)
-    if not found:
-        found = next((e for e in libs if part.model in e.models), None)
-        implicit = found is not None
-    if not found:
-        return []
-    return [Candidate(tier="library", key=found.key, source="script", location=found.key, entry=found, implicit=implicit)]
+    cat, _, mpn = parse_cad_ref(part.cad)
+    found = next((e for e in libs if e.key == cat), None) if cat else None
+    if not found and norm(mpn):
+        found = next((e for e in libs if norm(mpn) in {norm(x) for x in e.mpns}), None)
+    if found:
+        hits, implicit = [found], False
+    else:  # guesses, best first; the resolver's size check picks among them
+        lab = norm(part.label)
+        hits = [e for e in libs if any(norm(x) in lab for x in e.label_match if norm(x))]
+        hits += [e for e in libs if part.model in e.models and e not in hits]
+        implicit = True
+    return [Candidate(tier="library", key=e.key, source="script", location=e.key, entry=e, implicit=implicit)
+            for e in hits]
 
 
 def candidates(part: ScenePart, user_dir: Path) -> list[Candidate]:

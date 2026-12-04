@@ -20,7 +20,7 @@ TWINS = [
 
 def test_library_keys_cover_catalog():
     assert {e.key for e in LIB_ENTRIES} == set(LIBRARY_KEYS)
-    assert len(LIBRARY_KEYS) == 21
+    assert len(LIBRARY_KEYS) == 24
 
 
 @pytest.mark.parametrize("entry", LIB_ENTRIES, ids=lambda e: e.key)

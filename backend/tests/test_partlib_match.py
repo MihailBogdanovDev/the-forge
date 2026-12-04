@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -6,6 +7,7 @@ from forge.models import PART_MODEL_KEYS, ScenePart
 from forge.partlib import catalog as cat
 from forge.partlib import match
 from forge.partlib.kicad_index import KicadIndex, kicad_raw_url
+from forge.prompts import scene_system
 
 
 def test_parse_cad_ref():
@@ -135,7 +137,7 @@ def test_prompt_keys_lists_every_entry():
 
 def test_library_models_are_valid_partmodel_keys():
     lib = [e for e in cat.load_catalog() if e.tier == "library"]
-    assert len(lib) == 21
+    assert len(lib) == 24
     for e in lib:
         assert all(m in PART_MODEL_KEYS for m in e.models), e.key
 
@@ -182,3 +184,72 @@ def test_implicit_flags_by_source(tmp_path):
     assert lib[-1].tier == "library" and lib[-1].implicit
     lib = match.candidates(part(cad="catalog:epaper_29_module"), tmp_path)
     assert lib[-1].tier == "library" and not lib[-1].implicit
+
+
+@pytest.mark.parametrize("kw,key", [
+    (dict(label="XIAO ESP32C3", model="generic_mcu_board"), "xiao_esp32c3"),
+    (dict(label="Seeed Studio XIAO ESP32-C3 board", model="generic_mcu_board"), "xiao_esp32c3"),
+    (dict(label="BH1750 light sensor", model="sensor_module"), "gy302_bh1750"),
+    (dict(label="1.54in e-paper", model="generic_board"), "epaper_154_module"),
+])
+def test_library_by_label_is_implicit(tmp_path, kw, key):
+    lib = [c for c in match.candidates(part(**kw), tmp_path) if c.tier == "library"]
+    assert lib and lib[0].key == key and lib[0].implicit
+
+
+@pytest.mark.parametrize("cad,key", [
+    ("mpn:BH1750", "gy302_bh1750"),
+    ("mpn:GY-302", "gy302_bh1750"),
+    ("mpn:113991054", "xiao_esp32c3"),
+    ("catalog:epaper_154_module", "epaper_154_module"),
+])
+def test_library_by_cad_hint_is_explicit(tmp_path, cad, key):
+    lib = [c for c in match.candidates(part(label="Thing", cad=cad), tmp_path) if c.tier == "library"]
+    assert lib and lib[0].key == key and not lib[0].implicit
+
+
+def test_display_eink_offers_both_panel_sizes(tmp_path):
+    cs = match.candidates(part(label="E-paper", model="display_eink"), tmp_path)
+    assert [c.key for c in cs] == ["epaper_29_module", "epaper_154_module"]
+
+
+@pytest.mark.parametrize("label,key", [
+    ("Slide switch", "Button_Switch_THT__SW_Slide_SPDT_Straight_CK_OS102011MS2Q"),
+    ("Mini SPDT slide-switch", "Button_Switch_THT__SW_Slide_SPDT_Straight_CK_OS102011MS2Q"),
+    ("100nF capacitor", "Capacitor_THT__C_Disc_D3.0mm_W1.6mm_P2.50mm"),
+    ("Ceramic cap 0.1 uF", "Capacitor_THT__C_Disc_D3.0mm_W1.6mm_P2.50mm"),
+])
+def test_implicit_kicad_by_label(tmp_path, label, key):
+    k = [c for c in match.candidates(part(label=label, model="generic_box"), tmp_path) if c.tier == "kicad"]
+    assert [c.key for c in k] == [key] and k[0].implicit
+
+
+@pytest.mark.parametrize("kw", [
+    dict(label="100uF capacitor", model="generic_box"),
+    dict(label="100nF capacitor", model="generic_box", cad="kicad:"),
+    dict(label="Sensor board with 100nF", model="sensor_module"),
+    dict(label="DIP slide switch", model="generic_box"),
+    dict(label="Switch plate", model="generic_board"),
+])
+def test_implicit_kicad_by_label_stays_narrow(tmp_path, kw):
+    assert not [c for c in match.candidates(part(**kw), tmp_path) if c.tier == "kicad"]
+
+
+def test_label_rule_names_exist_in_shipped_index():
+    idx = KicadIndex.load()
+    assert match.LABEL_KICAD
+    for _, lib, name in match.LABEL_KICAD:
+        assert idx.exists(lib, name), f"{lib}/{name}"
+
+
+def test_scene_prompt_asks_for_cad_and_its_examples_resolve():
+    text = scene_system(cat.catalog_prompt_keys())
+    assert "Set `cad` on every" in text
+    idx = KicadIndex.load()
+    kicad = re.findall(r"kicad:([A-Za-z0-9_]+)/([A-Za-z0-9_.,+-]*[A-Za-z0-9_+-])", text)
+    assert len(kicad) >= 5
+    for lib, name in kicad:
+        assert idx.exists(lib, name), f"{lib}/{name}"
+    keys = {e.key for e in cat.load_catalog()}
+    for key in re.findall(r"catalog:([a-z0-9_]+)", text):
+        assert key in keys, key

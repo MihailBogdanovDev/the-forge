@@ -1734,5 +1734,104 @@
   "models": [
    "water_tank"
   ]
+ },
+ {
+  "key": "xiao_esp32c3",
+  "tier": "library",
+  "title": "Seeed Studio XIAO ESP32C3",
+  "aliases": [
+   "xiao esp32c3",
+   "xiao esp32-c3"
+  ],
+  "mpns": [
+   "113991054",
+   "XIAO ESP32C3",
+   "XIAO-ESP32C3"
+  ],
+  "label_match": [
+   "xiao esp32c3",
+   "xiao c3"
+  ],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   22.5,
+   4.4,
+   17.8
+  ],
+  "models": []
+ },
+ {
+  "key": "gy302_bh1750",
+  "tier": "library",
+  "title": "BH1750 light sensor breakout (GY-302)",
+  "aliases": [
+   "gy-302",
+   "bh1750 breakout"
+  ],
+  "mpns": [
+   "BH1750",
+   "BH1750FVI",
+   "GY-302"
+  ],
+  "label_match": [
+   "bh1750",
+   "gy-302"
+  ],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   18.5,
+   2.3,
+   13.9
+  ],
+  "models": []
+ },
+ {
+  "key": "epaper_154_module",
+  "tier": "library",
+  "title": "1.54 in e-paper module (200x200)",
+  "aliases": [
+   "1.54 inch e-paper module",
+   "waveshare 1.54",
+   "1.54 e-paper"
+  ],
+  "mpns": [],
+  "label_match": [
+   "1.54 e-paper",
+   "1.54in e-paper",
+   "1.54 inch e-paper",
+   "1.54 e-ink",
+   "1.54in e-ink",
+   "1.54 inch e-ink"
+  ],
+  "source_url": null,
+  "license": "MIT (The Forge)",
+  "attribution": "The Forge hobby part library",
+  "rotate_deg": [
+   0,
+   0,
+   0
+  ],
+  "size_mm": [
+   48,
+   4,
+   33
+  ],
+  "models": [
+   "display_eink"
+  ]
  }
 ]
