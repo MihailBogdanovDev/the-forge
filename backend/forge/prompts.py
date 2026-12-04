@@ -45,13 +45,13 @@ SYSTEM_SOURCE_PARTS_EXTRACT = PERSONA + (
     "Set priced_on to today's date. Totals will be recomputed by code."
 )
 SYSTEM_LEARN = PERSONA + (
-    "\n\nTask: pick the concepts a builder at the brief's skill level likely lacks for this project and find good "
-    "videos and articles teaching them (YouTube, Adafruit Learning, Random Nerd Tutorials, Last Minute Engineers, "
-    "SparkFun tutorials). Write plain notes with titles, URLs and approximate minutes."
-)
-SYSTEM_LEARN_EXTRACT = PERSONA + (
-    "\n\nTask: convert the notes into 4-6 learning topics, each with why_it_matters and 2-3 resources (kind video/article/docs). "
-    "Keep only URLs present in the notes."
+    "\n\nTask: pick the concepts a builder at the brief's skill level likely lacks for this project and give 4-6 learning "
+    "topics, each with why_it_matters and 2-3 resources (kind video/article/docs). You cannot search the web, so only "
+    "name well-established, long-lived resources you are confident exist: official docs and datasheets on the "
+    "manufacturer's site, Adafruit Learning System and SparkFun guides, Random Nerd Tutorials, Last Minute Engineers, "
+    "Arduino, ESP-IDF and MicroPython documentation, and the main page of a well-known YouTube channel only if you are "
+    "sure of it. Give exact URLs. Prefer a stable landing or top-level page over a deep path you are unsure of; never "
+    "invent or guess a URL. Links are checked afterwards and dead ones are dropped. minutes is approximate or null."
 )
 PART_MODEL_DOCS: dict[str, str] = {
     "esp32_devkit": "ESP32 DevKit board (black PCB, metal RF can, antenna strip, USB port)",
