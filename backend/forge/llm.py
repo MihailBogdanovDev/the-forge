@@ -111,7 +111,11 @@ class MockLLM:
 # Server-side refusal fallback (beta). Verified present in anthropic SDK >= 2.16:
 # client.beta.messages.stream/create accept `betas=` and `fallbacks=`.
 _FALLBACK_KWARGS = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
-_WEB_SEARCH_TOOL = "web_search_20260209"
+# Top-level automatic caching (5-min TTL). Verified live: inside the server-side web-search loop every
+# iteration after the first reads the earlier iterations' prefix from cache. Used only for research():
+# a single-shot structured() call would just pay the write surcharge with nothing to read back.
+_CACHE_KWARGS = {"cache_control": {"type": "ephemeral"}}
+_WEB_SEARCH_TOOL ="web_search_20260209"
 _MAX_PAUSE_CONTINUES = 5
 _PROGRESS_EVERY_S = 10.0
 
@@ -149,6 +153,10 @@ class AnthropicLLM:
             output_tokens=getattr(u, "output_tokens", 0) or 0,
             thinking_tokens=getattr(details, "thinking_tokens", 0) or 0,
             web_searches=getattr(tool, "web_search_requests", 0) or 0,
+            # Top-level usage totals already cover all server-side loop iterations (per the SDK docs
+            # for `iterations`), so these are not summed again.
+            cache_creation_input_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
+            cache_read_input_tokens=getattr(u, "cache_read_input_tokens", 0) or 0,
         )
         cost = cost_usd(model, usage)
         if cost is None:
@@ -211,9 +219,13 @@ class AnthropicLLM:
     def _record(self, resp, model: str, started: float) -> Usage:
         usage = self._usage_of(resp, model)
         logbus.add_usage(usage)
+        cache = ""
+        if usage.cache_read_input_tokens or usage.cache_creation_input_tokens:
+            cache = (f" · cache {_k(usage.cache_read_input_tokens)} read / "
+                     f"{_k(usage.cache_creation_input_tokens)} write")
         logbus.log(
             "info", f"done · {usage.input_tokens} in / {usage.output_tokens} out "
-            f"({usage.thinking_tokens} thinking) · ${usage.cost_usd:.4f}",
+            f"({usage.thinking_tokens} thinking){cache} · ${usage.cost_usd:.4f}",
             duration_s=round(time.monotonic() - started, 1), **usage.model_dump(),
         )
         return usage
@@ -292,7 +304,7 @@ class AnthropicLLM:
                 started = time.monotonic()
                 resp = await self._stream(
                     label, model, max_tokens=cap, output_config={"effort": "medium"}, system=system,
-                    messages=messages, tools=[tool], **_FALLBACK_KWARGS,
+                    messages=messages, tools=[tool], **_CACHE_KWARGS, **_FALLBACK_KWARGS,
                 )
                 self._record(resp, model, started)
                 self._check_refusal(resp)

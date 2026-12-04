@@ -336,3 +336,21 @@ async def test_other_bad_request_stays_generic():
     llm, _ = _fake([_FakeStream(raises=_bad_request("nope"))])
     with pytest.raises(StageError, match="Anthropic API error"):
         await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+
+
+async def test_research_caching_and_cache_meters(run_log):
+    u = _usage(16, 100, searches=3)
+    u.cache_creation_input_tokens, u.cache_read_input_tokens = 10_000, 45_000
+    llm, msgs = _fake([_FakeStream(_msg(content=[NS(type="text", text="x")], usage=u))])
+    with use_stage("source_parts") as acc:
+        await llm.research(stage="source_parts", system="", prompt="p")
+    assert msgs.calls[0]["cache_control"] == {"type": "ephemeral"}
+    assert (acc.cache_creation_input_tokens, acc.cache_read_input_tokens) == (10_000, 45_000)
+    assert acc.cost_usd == pytest.approx(16 / 1e6 * 4 + 100 / 1e6 * 20 + 0.01 * 3 + 10_000 / 1e6 * 5 + 45_000 / 1e6 * 0.2)
+    assert any("cache 45k read / 10k write" in e.msg for e in read_log(run_log, "p1"))
+
+
+async def test_structured_has_no_cache_control():
+    llm, msgs = _fake([_FakeStream(_msg(Brief(title="t", goal="g")))])
+    await llm.structured(stage="intake", system="", prompt="", schema=Brief)
+    assert "cache_control" not in msgs.calls[0]

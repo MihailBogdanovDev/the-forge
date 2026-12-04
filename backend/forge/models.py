@@ -20,9 +20,13 @@ class Usage(BaseModel):
     output_tokens: int = 0       # includes thinking
     thinking_tokens: int = 0
     web_searches: int = 0
+    cache_creation_input_tokens: int = 0   # billed at the cache-write rate (not in input_tokens)
+    cache_read_input_tokens: int = 0       # billed at the cache-read rate (not in input_tokens)
     cost_usd: float = 0.0        # estimate at list price
 
     def add(self, other: "Usage") -> None:
+        self.cache_creation_input_tokens += other.cache_creation_input_tokens
+        self.cache_read_input_tokens += other.cache_read_input_tokens
         self.input_tokens += other.input_tokens
         self.output_tokens += other.output_tokens
         self.thinking_tokens += other.thinking_tokens
