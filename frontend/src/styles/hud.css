@@ -570,6 +570,18 @@ a.btn.disabled { opacity: 0.35; pointer-events: none; }
   .chip-btn { min-height: 32px; }
   .icon-x { min-width: 40px; min-height: 40px; }
 
+  /* polish: entry animation must not replay/stick on view switches */
+  .panel, .holo-wrap, .tabbody > * { animation: none; opacity: 1; filter: none; transform: none; }
+  .seg-t { display: none; }
+  .seg button { font-size: 14px; padding: 0 12px; letter-spacing: 0; }
+  .log-head { flex-wrap: wrap; row-gap: 4px; }
+  .log-chips { order: 10; flex: 1 0 100%; padding-bottom: 4px; }
+  .log-head .spacer { order: 5; }
+  .log-head > .btn, .log-head > .icon-x { order: 6; }
+  .log-body { font-size: 11px; }
+  .log-row { grid-template-columns: 56px 82px minmax(0, 1fr); }
+  .log-row .lt, .log-row .ls { white-space: nowrap; }
+
   /* bottom tab bar */
   .area-tabs { display: block; grid-area: tabs; margin: 0 -6px; }
   .mobile-tabs {

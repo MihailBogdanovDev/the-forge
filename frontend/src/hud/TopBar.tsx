@@ -36,11 +36,11 @@ ${usage.web_searches} web searches`}
         </span>
       )}
       <div className="seg" role="group" aria-label="Render mode">
-        <button className={renderMode === 'holo' ? 'on' : ''} onClick={() => setRenderMode('holo')}>
-          ◈ HOLOGRAM
+        <button className={renderMode === 'holo' ? 'on' : ''} title="Hologram" aria-label="Hologram" onClick={() => setRenderMode('holo')}>
+          ◈<span className="seg-t"> HOLOGRAM</span>
         </button>
-        <button className={renderMode === 'real' ? 'on' : ''} onClick={() => setRenderMode('real')}>
-          ◼ REALISTIC
+        <button className={renderMode === 'real' ? 'on' : ''} title="Realistic" aria-label="Realistic" onClick={() => setRenderMode('real')}>
+          ◼<span className="seg-t"> REALISTIC</span>
         </button>
       </div>
       {project?.status === 'running' && <span className="badge cyan">RUNNING</span>}
