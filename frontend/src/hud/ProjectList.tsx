@@ -4,7 +4,12 @@ import { Panel } from './Panel'
 export function ProjectList() {
   const projects = useForge((s) => s.projects)
   const current = useForge((s) => s.project?.id)
-  const open = useForge((s) => s.openProject)
+  const openProject = useForge((s) => s.openProject)
+  const setMobileView = useForge((s) => s.setMobileView)
+  const open = async (id: string) => {
+    await openProject(id)
+    if (window.matchMedia('(max-width: 760px)').matches) setMobileView('3d')
+  }
   return (
     <Panel className="projects pad">
       <h3 className="panel-title">PROJECTS</h3>

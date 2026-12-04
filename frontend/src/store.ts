@@ -13,6 +13,7 @@ function loadRenderMode(): RenderMode {
 }
 
 export type TabName = 'parts' | 'guide' | 'assess' | 'learn' | 'prior' | 'owned'
+export type MobileView = 'build' | '3d' | 'info' | 'log'
 
 interface ForgeState {
   health: Health | null
@@ -33,6 +34,8 @@ interface ForgeState {
   logOpen: boolean
   /** highest log seq the user has seen (drawer open); drives the unread-error badge */
   logSeenSeq: number
+  /** which full-screen view is shown on phones (<= 760px); ignored on desktop */
+  mobileView: MobileView
 
   init: () => Promise<void>
   refreshProjects: () => Promise<void>
@@ -45,6 +48,7 @@ interface ForgeState {
   setRenderMode: (m: RenderMode) => void
   setXray: (v: boolean) => void
   setLogOpen: (v: boolean) => void
+  setMobileView: (v: MobileView) => void
   markLogSeen: () => void
   addLog: (e: LogEntry) => void
   selectPart: (id: string | null) => void
@@ -131,6 +135,7 @@ export const useForge = create<ForgeState>((set, get) => {
     log: [],
     logOpen: false,
     logSeenSeq: 0,
+    mobileView: 'build',
 
     init: async () => {
       try {
@@ -242,6 +247,10 @@ export const useForge = create<ForgeState>((set, get) => {
     setXray: (v) => set({ xray: v }),
     setLogOpen: (v) => {
       set((s) => ({ logOpen: v, logSeenSeq: v ? (s.log.at(-1)?.seq ?? s.logSeenSeq) : s.logSeenSeq }))
+    },
+    setMobileView: (v) => {
+      set({ mobileView: v })
+      get().setLogOpen(v === 'log')
     },
     markLogSeen: () => set((s) => ({ logSeenSeq: s.log.at(-1)?.seq ?? s.logSeenSeq })),
     addLog: (e) => set((s) => ({ log: mergeLog(s.log, [e]) })),

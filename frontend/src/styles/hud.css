@@ -504,3 +504,94 @@ a.btn.disabled { opacity: 0.35; pointer-events: none; }
 .gallery-cap { padding: 6px 8px; font-size: 11px; line-height: 1.4; border-top: 1px solid var(--cyan-dim); }
 .gallery-cap .k { color: #fff; font-weight: 600; }
 .gallery-legend { font-size: 11px; color: var(--text-dim); margin-bottom: 12px; }
+
+/* ---------- phone layout: bottom tab bar (hidden on desktop) ---------- */
+.area-tabs, .mobile-tabs { display: none; }
+
+@media (max-width: 760px) {
+  .app {
+    height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'top' 'main' 'bottom' 'tabs';
+    gap: 6px;
+    padding: 6px 6px 0;
+  }
+  .area-left, .area-center, .area-right, .area-bottom { display: none; }
+  .area-left, .area-center, .area-right { grid-area: main; }
+  .app[data-mview='build'] .area-left { display: flex; overflow-y: auto; padding-bottom: 6px; }
+  .app[data-mview='3d'] .area-center,
+  .app[data-mview='log'] .area-center { display: block; }
+  .app[data-mview='3d'] .area-bottom { display: block; }
+  .app[data-mview='info'] .area-right { display: block; }
+
+  /* top bar: logo, cost, render-mode switch */
+  .topbar { gap: 8px; padding: 0 10px; height: 46px; }
+  .logo { font-size: 14px; letter-spacing: 0.12em; }
+  .topbar .sep, .topbar .proj, .topbar .clock, .topbar .badge, .topbar .offline { display: none; }
+  .seg button { font-size: 9px; letter-spacing: 0.08em; padding: 0 8px; min-height: 40px; }
+  .cost { font-size: 12px; }
+
+  /* build view: scrolls as one column */
+  .area-left > * { flex: none; }
+  .projects { flex: none; }
+  .projlist { overflow: visible; }
+  .projlist li { min-height: 40px; }
+  .btn { min-height: 40px; }
+  .btn.small { min-height: 40px; padding: 6px 12px; }
+  .retry-mini { min-height: 32px; padding: 3px 10px; }
+
+  /* 3d view: bottom controls */
+  .bottombar { flex-wrap: wrap; height: auto; gap: 4px 14px; padding: 6px 12px; }
+  .bottombar .lbl, .bottombar .log-btn { display: none; }
+  .slider-wrap { flex: 1 0 100%; min-width: 0; }
+  input[type='range'] { height: 40px; padding: 18px 0; background-clip: content-box; }
+  input[type='range']::-webkit-slider-thumb { width: 24px; height: 24px; }
+  input[type='range']::-moz-range-thumb { width: 20px; height: 20px; }
+  .toggle { min-height: 40px; }
+
+  /* info view: one scrollable chip row of tabs */
+  .tabs { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; min-height: 44px; padding: 0 16px; }
+  .tabbody { overflow-x: hidden; }
+  .row .name, .card h4, .card p, .card .links a, .step-head .ttl, .step-head .sum { overflow-wrap: anywhere; min-width: 0; }
+  .card .links a { display: block; }
+  .row, .card, .step-head { min-width: 0; }
+  .chip, .show-btn { min-height: 32px; }
+  .step-head { padding: 12px 10px; }
+  .inv-row { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) 40px; }
+  .inv-row input, .inv-add input, .icon-btn { min-height: 40px; }
+
+  /* log view: drawer fills the screen */
+  .app[data-mview='log'] .holo-wrap { display: none; }
+  .log-drawer { height: 100%; top: 0; border-top: 0; }
+  .log-row { grid-template-columns: 52px 70px minmax(0, 1fr); gap: 8px; }
+  .chip-btn { min-height: 32px; }
+  .icon-x { min-width: 40px; min-height: 40px; }
+
+  /* bottom tab bar */
+  .area-tabs { display: block; grid-area: tabs; margin: 0 -6px; }
+  .mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--panel);
+    border-top: 1px solid var(--cyan-dim);
+    box-shadow: 0 -6px 24px rgba(63, 216, 255, 0.08);
+    backdrop-filter: blur(8px);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mtab {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 56px;
+    background: transparent; border: 0; border-top: 2px solid transparent;
+    color: var(--text-dim);
+    font-family: var(--font-head); font-weight: 700; font-size: 10px; letter-spacing: 0.18em;
+    cursor: pointer; transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mtab .g { font-family: var(--font-mono); font-size: 18px; letter-spacing: 0; }
+  .mtab.active { color: var(--cyan); border-top-color: var(--cyan); text-shadow: 0 0 10px var(--cyan); background: linear-gradient(0deg, transparent, rgba(63, 216, 255, 0.14)); }
+  .mtab .err-badge { top: 6px; right: calc(50% - 30px); }
+}

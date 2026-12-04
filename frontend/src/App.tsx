@@ -8,9 +8,11 @@ import { ProjectList } from './hud/ProjectList'
 import { InfoPanel } from './hud/InfoPanel'
 import { BottomBar } from './hud/BottomBar'
 import { LogDrawer } from './hud/LogDrawer'
+import { MobileTabBar } from './hud/MobileTabBar'
 import { HoloCanvas } from './three/HoloCanvas'
 
 function App() {
+  const mobileView = useForge((s) => s.mobileView)
   useEffect(() => {
     const { init, loadProject } = useForge.getState()
     const sample = new URLSearchParams(window.location.search).get('sample')
@@ -25,7 +27,7 @@ function App() {
   }, [])
 
   return (
-    <div className="app">
+    <div className="app" data-mview={mobileView}>
       <div className="area-top"><TopBar /></div>
       <div className="area-left">
         <MissionPanel />
@@ -35,6 +37,7 @@ function App() {
       <div className="area-center"><HoloCanvas /><LogDrawer /></div>
       <div className="area-right"><InfoPanel /></div>
       <div className="area-bottom"><BottomBar /></div>
+      <div className="area-tabs"><MobileTabBar /></div>
     </div>
   )
 }

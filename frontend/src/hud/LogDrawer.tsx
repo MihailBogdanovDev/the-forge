@@ -90,7 +90,15 @@ export function LogDrawer() {
         <button className="btn small" onClick={copy} disabled={shown.length === 0}>
           {copied ? '✔ COPIED' : '⧉ COPY LOG'}
         </button>
-        <button className="icon-x" onClick={() => setOpen(false)} aria-label="Close log" title="Close (L)">
+        <button
+          className="icon-x"
+          onClick={() => {
+            // on phones the log is its own view: closing it returns to 3D
+            const { mobileView, setMobileView } = useForge.getState()
+            if (mobileView === 'log' && window.matchMedia('(max-width: 760px)').matches) setMobileView('3d')
+            else setOpen(false)
+          }}
+          aria-label="Close log" title="Close (L)">
           ✕
         </button>
       </div>
