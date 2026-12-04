@@ -1,7 +1,7 @@
 """Subprocess entry point: python -m forge.cad.harness <script.py> <out_dir>
 
 Runs an already-validated build123d script, calls build() and exports
-enclosure.stl (mm, Z-up, for slicers) and enclosure.glb (rotated to Y-up, as glTF/three.js expect).
+enclosure.stl (mm, Z-up, for slicers) and enclosure.glb (export_gltf itself converts Z-up to Y-up, as glTF/three.js expect; no manual rotation).
 build() may return one Part (base only) or {"base": Part, "lid": Part}; a lid is exported as lid.stl / lid.glb.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 def main(script_path: str, out_dir: str) -> None:
-    from build123d import Axis, export_gltf, export_stl
+    from build123d import export_gltf, export_stl
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -36,8 +36,8 @@ def main(script_path: str, out_dir: str) -> None:
         if hasattr(part, "part"):  # a BuildPart builder was returned instead of its Part
             part = part.part
         export_stl(part, str(out / f"{name}.stl"))
-        # build123d is Z-up; glTF is Y-up. Rotate only the GLB so STL stays print-oriented.
-        export_gltf(part.rotate(Axis.X, -90), str(out / f"{name}.glb"), binary=True)
+        # export_gltf itself converts build123d Z-up to glTF Y-up (do NOT rotate again); STL stays Z-up for slicers.
+        export_gltf(part, str(out / f"{name}.glb"), binary=True)
 
 
 if __name__ == "__main__":
