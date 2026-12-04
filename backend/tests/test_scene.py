@@ -106,3 +106,71 @@ async def test_guide_drops_unknown_assembly_parts(tmp_path):
     scene = Scene(parts=[part("a", [10, 10, 10], [0, 5, 0])])
     out = await guide.run({"scene": scene, "prompt": "p"}, ctx)
     assert out["guide"].steps[0].assembly_parts == ["a"]
+
+
+# ---- sanitising and truncation retry -------------------------------------------
+import pytest  # noqa: E402
+
+from forge.llm import StageError  # noqa: E402
+from forge.models import Design  # noqa: E402
+from forge.nodes import scene as scene_node  # noqa: E402
+from forge.nodes.scene import sanitize_cad_hints  # noqa: E402
+
+
+def test_sanitize_cad_hints():
+    leaked = "catalog:xiao_esp32c3','assembled_position_mm':null,"
+    s = Scene(parts=[
+        part("a", [10, 5, 10], [0, 5, 0], cad=leaked),
+        part("b", [10, 5, 10], [20, 5, 0], cad="KiCad:Module/ESP32-WROOM-32"),
+        part("c", [10, 5, 10], [40, 5, 0], cad="{garbage"),
+        part("d", [10, 5, 10], [60, 5, 0], cad="no prefix here"),
+        part("e", [10, 5, 10], [80, 5, 0]),
+    ])
+    out = sanitize_cad_hints(s)
+    assert [p.cad for p in out.parts] == ["catalog:xiao_esp32c3", "KiCad:Module/ESP32-WROOM-32", None, None, None]
+
+
+class _Seq:
+    def __init__(self, *scenes):
+        self.scenes, self.calls = list(scenes), 0
+
+    async def structured(self, **kw):
+        self.calls += 1
+        return self.scenes.pop(0)
+
+
+class _Ctx:
+    def __init__(self, llm):
+        from forge.models import Inventory
+        self.llm, self.inventory = llm, Inventory()
+
+
+def _fx():
+    design = Design.model_validate(json.loads((FIX / "design.json").read_text(encoding="utf-8")))
+    scene = Scene.model_validate(json.loads((FIX / "scene.json").read_text(encoding="utf-8")))
+    return design, scene
+
+
+async def test_scene_node_retries_truncated_scene():
+    design, good = _fx()
+    bad = Scene(parts=good.parts[:1])
+    llm = _Seq(bad, good)
+    out = await scene_node.run({"design": design, "prompt": "x"}, _Ctx(llm))
+    assert llm.calls == 2 and len(out["scene"].parts) == len(good.parts)
+
+
+async def test_scene_node_fails_after_second_bad_scene():
+    design, good = _fx()
+    bad = Scene(parts=good.parts[:1])
+    llm = _Seq(bad, bad)
+    with pytest.raises(StageError, match="truncated"):
+        await scene_node.run({"design": design, "prompt": "x"}, _Ctx(llm))
+    assert llm.calls == 2
+
+
+def test_scene_problem_wires_and_enclosure():
+    design, good = _fx()
+    assert scene_node.scene_problem(good, design) is None
+    assert "no wires" in scene_node.scene_problem(good.model_copy(update={"wires": []}), design)
+    if scene_node._wants_enclosure(design):
+        assert "enclosure" in scene_node.scene_problem(good.model_copy(update={"enclosure": None}), design)

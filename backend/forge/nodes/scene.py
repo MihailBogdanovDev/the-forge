@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import math
+import re
 
 from .. import logbus
+from ..llm import StageError
 from ..models import Cutout, EnclosureSpec, Scene, ScenePart
 from ..partlib.catalog import catalog_prompt_keys
 from ..prompts import scene_system
@@ -242,8 +244,64 @@ def validate_scene(scene: Scene) -> Scene:
     return sc if sc != scene else scene
 
 
+_CAD_RE = re.compile(r"^(catalog|kicad|mpn):[A-Za-z0-9_.\-/+ ]{1,120}$", re.I)
+_CAD_CUT = re.compile(r"""['",{}]""")
+_ENCLOSURE_RE = re.compile(r"\b(enclosure|case|housing|casing)\b", re.I)
+
+
+def sanitize_cad_hints(scene: Scene) -> Scene:
+    """Repair `cad` hints the model leaked JSON into (cut at the first quote/comma/brace); drop unusable ones."""
+    for p in scene.parts:
+        if p.cad is None:
+            continue
+        cleaned = _CAD_CUT.split(p.cad, maxsplit=1)[0].strip()
+        new = cleaned if _CAD_RE.match(cleaned) else None
+        if new != p.cad:
+            logbus.log("warn", f"scene: repaired cad hint of '{p.id}': {p.cad[:60]!r} -> {new!r}", part=p.id)
+            p.cad = new
+    return scene
+
+
+def _expected_parts(design) -> int:
+    """Physical components the scene should contain (mechanical ones are enclosure, tubing, fasteners: optional)."""
+    return sum(1 for c in design.components if c.category != "mechanical")
+
+
+def _wants_enclosure(design) -> bool:
+    return any(_ENCLOSURE_RE.search(c.name) or _ENCLOSURE_RE.search(c.id) for c in design.components
+               if c.category == "mechanical")
+
+
+def scene_problem(scene: Scene, design) -> str | None:
+    """Why `scene` looks truncated or incomplete relative to `design`, or None if it looks fine."""
+    if design is None:
+        return None
+    parts = [p for p in scene.parts if not p.is_context]
+    m = _expected_parts(design)
+    if m:
+        need = min(m, max(2, math.ceil(0.6 * m)))
+        if len(parts) < need:
+            return f"scene looked truncated ({len(parts)} of {m} parts)"
+    if len(parts) >= 2 and design.connections and not scene.wires:
+        return f"scene has {len(parts)} parts but no wires for {len(design.connections)} design connections"
+    if scene.enclosure is None and _wants_enclosure(design):
+        return "scene has no enclosure although the design calls for one"
+    return None
+
+
 async def run(state, ctx) -> dict:
     _, prompt = build_prompt("scene", state, ctx.inventory)
     system = scene_system(catalog_prompt_keys())
-    scene = await ctx.llm.structured(stage="scene", system=system, prompt=prompt, schema=Scene, effort="medium")
+    design = state.get("design")
+    scene, problem = None, None
+    for attempt in (1, 2):
+        scene = await ctx.llm.structured(stage="scene", system=system, prompt=prompt, schema=Scene, effort="medium")
+        scene = sanitize_cad_hints(scene)
+        problem = scene_problem(scene, design)
+        if problem is None:
+            break
+        if attempt == 1:
+            logbus.log("warn", f"{problem} — retrying")
+    if problem is not None:
+        raise StageError(f"Scene generation failed twice: {problem}. Retry the stage.")
     return {"scene": validate_scene(scene)}
