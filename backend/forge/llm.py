@@ -41,6 +41,32 @@ class StageError(Exception):
     """A stage failed (API error, refusal, bad output)."""
 
 
+class FatalApiError(StageError):
+    """An account-level API error (no credits, bad key, no access): every further call would fail too."""
+
+
+MSG_NO_CREDITS = (
+    "Out of Anthropic API credits. Add credits at console.anthropic.com (Plans & Billing), then press RETRY."
+)
+MSG_BAD_KEY = "Anthropic API key rejected (check ANTHROPIC_API_KEY in backend/.env)."
+MSG_DENIED = "Anthropic API access denied for this key/model."
+
+
+def _classify_api_error(exc: Exception) -> StageError:
+    """Log the raw API error and turn it into a StageError (FatalApiError when retrying cannot help)."""
+    import anthropic  # noqa: PLC0415
+
+    logbus.log("error", f"Anthropic API error: {exc}")
+    status = getattr(exc, "status_code", None)
+    if "credit balance" in str(exc).lower():
+        return FatalApiError(MSG_NO_CREDITS)
+    if isinstance(exc, anthropic.AuthenticationError) or status == 401:
+        return FatalApiError(MSG_BAD_KEY)
+    if isinstance(exc, anthropic.PermissionDeniedError) or status == 403:
+        return FatalApiError(MSG_DENIED)
+    return StageError(f"Anthropic API error: {exc}")
+
+
 class StageSkipped(Exception):
     """A stage cannot run (e.g. the CAD extra is not installed)."""
 
@@ -256,11 +282,9 @@ class AnthropicLLM:
                     )
                     logbus.log("error", msg)
                     raise StageError(msg) from exc
-                logbus.log("error", f"Anthropic API error: {exc}")
-                raise StageError(f"Anthropic API error: {exc}") from exc
+                raise _classify_api_error(exc) from exc
             except self._anthropic.APIError as exc:
-                logbus.log("error", f"Anthropic API error: {exc}")
-                raise StageError(f"Anthropic API error: {exc}") from exc
+                raise _classify_api_error(exc) from exc
             except ValueError as exc:  # pydantic.ValidationError too: truncated or invalid JSON
                 problem = "output cut off or invalid"
                 logbus.log("debug", f"parse failure: {str(exc)[:300]}")
@@ -315,8 +339,7 @@ class AnthropicLLM:
                     break
                 messages.append({"role": "assistant", "content": resp.content})
         except self._anthropic.APIError as exc:
-            logbus.log("error", f"Anthropic API error: {exc}")
-            raise StageError(f"Anthropic API error: {exc}") from exc
+            raise _classify_api_error(exc) from exc
         return "\n".join(t for t in texts if t).strip()
 
 

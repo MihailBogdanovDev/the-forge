@@ -2,7 +2,7 @@ import pytest
 
 from forge.cad.runner import cad_available
 from forge.graph import build_graph
-from forge.llm import MockLLM, StageError
+from forge.llm import MSG_NO_CREDITS, FatalApiError, MockLLM, StageError, _classify_api_error
 from forge.models import STAGES, Inventory, InventoryItem, new_project
 from forge.runner import run_project
 from forge.store import Store
@@ -121,3 +121,68 @@ async def test_cad_skipped_when_scene_fails(tmp_path):
     assert p.stages["scene"].state == "error"
     assert p.stages["cad"].state == "skipped" and "scene" in p.stages["cad"].message
     assert p.stages["assess"].state == "done" and p.stages["guide"].state == "done"
+
+
+class FatalFrom(MockLLM):
+    """Raises FatalApiError for every structured/research call from `stage` on; counts calls per stage."""
+
+    def __init__(self, stage):
+        super().__init__()
+        self.fatal_stage = stage
+        self.calls: list[str] = []
+
+    async def structured(self, *, stage, **kw):
+        self.calls.append(stage)
+        if stage == self.fatal_stage:
+            raise FatalApiError(MSG_NO_CREDITS)
+        return await super().structured(stage=stage, **kw)
+
+    async def research(self, *, stage, **kw):
+        self.calls.append(stage)
+        if stage == self.fatal_stage:
+            raise FatalApiError(MSG_NO_CREDITS)
+        return await super().research(stage=stage, **kw)
+
+
+async def test_fatal_api_error_stops_later_stages(tmp_path):
+    llm = FatalFrom("source_parts")
+    p, events, store = await run(tmp_path, llm=llm)
+    assert p.stages["source_parts"].state == "error" and "credits" in p.stages["source_parts"].message
+    for s in ("assess", "guide"):
+        assert p.stages[s].state == "skipped" and p.stages[s].message.startswith("not run:"), s
+        assert s not in llm.calls
+    assert p.status == "error"
+    assert store.load(p.id).status == "error"
+    text = " ".join(str(e) for e in events)
+    assert "run stopped: Out of Anthropic API credits" in text and "run finished: done" not in text
+
+
+def test_classify_api_error():
+    import anthropic
+    import httpx
+
+    def err(cls, status, msg):
+        resp = httpx.Response(status, request=httpx.Request("POST", "http://x"))
+        return cls(msg, response=resp, body=None)
+
+    credit = _classify_api_error(err(anthropic.BadRequestError, 400, "Your credit balance is too low to access the API"))
+    assert isinstance(credit, FatalApiError) and "credits" in str(credit)
+    plain = _classify_api_error(err(anthropic.BadRequestError, 400, "messages.0: bad thing"))
+    assert type(plain) is StageError and "bad thing" in str(plain)
+    assert isinstance(_classify_api_error(err(anthropic.AuthenticationError, 401, "invalid x-api-key")), FatalApiError)
+    assert isinstance(_classify_api_error(err(anthropic.PermissionDeniedError, 403, "nope")), FatalApiError)
+
+
+async def test_partial_failure_still_done_and_logged(tmp_path):
+    class FailingScene2(MockLLM):
+        async def structured(self, *, stage, **kw):
+            if stage == "scene":
+                raise StageError("scene boom")
+            return await super().structured(stage=stage, **kw)
+
+    p, events, _ = await run(tmp_path, llm=FailingScene2())
+    assert p.status == "done"
+    lines = [e["message"] for e in events if e.get("type") == "log" and "run finished" in str(e.get("message", ""))]
+    if not lines:  # event shape fallback
+        lines = [str(e) for e in events if "run finished" in str(e)]
+    assert lines and "scene" in lines[-1] and "stages failed" in lines[-1]

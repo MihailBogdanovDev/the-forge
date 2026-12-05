@@ -32,9 +32,13 @@ SYSTEM_DESIGN = PERSONA + (
     "size_mm [width, height, depth]. List every electrical connection with exact pin names (the same pin names are used "
     "later in a 3D scene), signal type, and notes. Cover power budget, a firmware outline and safety notes. "
     "Include mechanical parts (enclosure, tubing, perfboard, fasteners) as components with the category 'mechanical'. "
-    "Mark components the user owns (owned=true)."
+    "Mark components the user owns (owned=true). "
+    "When the user asks for a beginner-friendly, plug-in or no-soldering build, prefer integrated dev boards that already "
+    "include what is needed (e.g. a board with a built-in display or charger) over separate modules wired with jumpers, "
+    "and prefer I2C sensor breakouts with plug-in STEMMA QT / Qwiic connectors (daisy-chained) over bare UART modules "
+    "that need adapter boards. Avoid loose breadboards inside compact or wearable enclosures."
 )
-SYSTEM_SOURCE_PARTS = PERSONA + (
+SYSTEM_SOURCE_PARTS =PERSONA + (
     "\n\nTask: find where to buy each design component. Search hobby retailers (AliExpress, Amazon, DigiKey, Mouser, "
     "Adafruit, SparkFun, Pimoroni, Berrybase). For each component record vendor, product URL and unit price in EUR. "
     "Only report URLs and prices you actually saw; say 'not found' otherwise. Write plain notes per component."

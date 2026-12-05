@@ -80,7 +80,7 @@ async def run_project(
                 store.save(project)
                 await emit_event({"type": "project", "project": project.model_dump(mode="json")})
             ok = all(project.stages[s].state == "done" for s in ("intake", "design"))
-            project.status = "done" if ok else "error"
+            project.status = "done" if ok and not ctx.fatal else "error"
         except asyncio.CancelledError:
             log.info("run %s stopped by user", project.id)
             plog.log("warn", "stop requested")
@@ -96,9 +96,19 @@ async def run_project(
                 if st.state in ("pending", "running"):
                     st.state, st.message = "error", f"pipeline crashed: {exc}"
         _sum_usage(project, base)
+        total = f"total ${project.usage.cost_usd:.4f}"
+        failed = [
+            n for n, st in project.stages.items()
+            if st.state == "error" or (st.state == "skipped" and st.message.startswith(("needs", "not run")))
+        ]
+        if ctx.fatal:
+            line = f"run stopped: {ctx.fatal} · {total}"
+        elif project.status == "done" and failed:
+            line = f"run finished: done with {len(failed)} stages failed ({', '.join(failed)}) · {total}"
+        else:
+            line = f"run finished: {project.status} · {total}"
         plog.log(
-            "info" if project.status == "done" else "error",
-            f"run finished: {project.status} · total ${project.usage.cost_usd:.4f}",
+            "info" if project.status == "done" and not failed else "error", line,
             status=project.status, cost_usd=project.usage.cost_usd,
         )
     await plog.flush()
@@ -130,7 +140,7 @@ async def rerun_stage(
         llm=llm, store=store, project_id=project.id, inventory=store.load_inventory(), emit=emit_stage,
         attempts={name: attempt},
     )
-    state = {k: getattr(project, STAGE_OUTPUT[k]) for k in REQUIRES[name] if getattr(project, STAGE_OUTPUT[k]) is not None}
+    state ={k: getattr(project, STAGE_OUTPUT[k]) for k in REQUIRES[name] if getattr(project, STAGE_OUTPUT[k]) is not None}
     node = stage_node(name, _NODES[name].run, REQUIRES[name])
     with logbus.use_project_log(plog):
         plog.log("info", f"re-resolving {name}")
@@ -149,7 +159,10 @@ async def rerun_stage(
             log.exception("stage rerun crashed")
             plog.log("error", f"{name} rerun crashed: {exc}")
             project.stages[name] = StageStatus(state="error", message=str(exc), attempt=attempt)
-        project.status = "done" if all(project.stages[s].state == "done" for s in ("intake", "design")) else "error"
+        ok = all(project.stages[s].state == "done" for s in ("intake", "design"))
+        project.status = "done" if ok and not ctx.fatal else "error"
+        if ctx.fatal:
+            plog.log("error", f"run stopped: {ctx.fatal}")
         await emit_event({"type": "project", "project": project.model_dump(mode="json")})
     await plog.flush()
     store.save(project)

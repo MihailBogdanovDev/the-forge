@@ -8,7 +8,7 @@ from langgraph.graph import END, START, StateGraph
 from langchain_core.runnables import RunnableConfig
 
 from . import logbus
-from .llm import StageSkipped
+from .llm import FatalApiError, StageSkipped
 from .models import (
     Assessment, Bom, Brief, Cad, Design, Guide, Learning, PriorArt, Scene, SceneAssets, StageStatus,
 )
@@ -59,6 +59,12 @@ def stage_node(name: str, fn: Callable[[dict, NodeCtx], Awaitable[dict]], requir
                 st = StageStatus(state="skipped", message=msg, finished_at=_now(), attempt=attempt)
                 await ctx.emit(name, st)
                 return {"stages": {name: st}}
+            if ctx.fatal:
+                msg = f"not run: {ctx.fatal}"
+                logbus.log("warn", f"skipped: {msg}")
+                st = StageStatus(state="skipped", message=msg, finished_at=_now(), attempt=attempt)
+                await ctx.emit(name, st)
+                return {"stages": {name: st}}
             started = _now()
             logbus.log("info", "started" if attempt == 1 else f"started (attempt {attempt})")
             await ctx.emit(name, StageStatus(state="running", started_at=started, attempt=attempt))
@@ -80,6 +86,8 @@ def stage_node(name: str, fn: Callable[[dict, NodeCtx], Awaitable[dict]], requir
                 st = status("skipped", str(exc))
             except Exception as exc:  # noqa: BLE001 - any failure isolates to this stage
                 out = {}
+                if isinstance(exc, FatalApiError):
+                    ctx.fatal = ctx.fatal or str(exc)
                 st = status("error", str(exc) or type(exc).__name__)
             secs = round((st.finished_at - started).total_seconds(), 1)
             if st.state == "done":

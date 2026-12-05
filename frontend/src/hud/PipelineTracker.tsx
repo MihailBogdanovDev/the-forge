@@ -9,6 +9,7 @@ export function PipelineTracker() {
   const project = useForge((s) => s.project)
   const retry = useForge((s) => s.retry)
   const running = project?.status === 'running'
+  const firstError = STAGES.map((n) => project?.stages?.[n]).find((s) => s?.state === 'error' && s.message)?.message
   return (
     <Panel className="pad">
       <h3 className="panel-title">PIPELINE</h3>
@@ -36,6 +37,9 @@ export function PipelineTracker() {
           )
         })}
       </ul>
+      {project?.status === 'error' && firstError && (
+        <p className="msg" role="alert">{firstError}</p>
+      )}
       {project?.status === 'error' && (
         <button className="btn red small wide" onClick={() => void retry()}>
           ↻ RETRY FAILED
